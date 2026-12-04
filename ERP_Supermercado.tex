@@ -39,6 +39,14 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{8pt}
 
+% Evidencia gráfica: \evidencia{archivo en images/ sin extensión}{pie de figura}
+\newcommand{\evidencia}[2]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth]{images/#1}
+    \caption{#2}\label{fig:#1}
+  \end{figure}}
+
 % Fila de requerimiento funcional: \rf{número}{prioridad}{texto}
 \newcommand{\rf}[3]{\textbf{#1} & #2 & #3 \\ \hline}
 
@@ -327,6 +335,11 @@ La aplicación se organiza en nueve módulos a los que se accede desde un menú 
 \subsection{Autenticación y roles}
 Controla el acceso a la aplicación. Cada usuario inicia sesión con su correo y contraseña, y el backend le entrega un token JWT con su rol (gerente, administrador de sucursal, cajero o encargado de compras). El menú solo muestra los módulos que le corresponden, y el backend vuelve a validar el rol en cada petición. El administrador y el cajero solo pueden operar sobre su propia sucursal. Por ejemplo, un cajero puede registrar ventas pero no aprobar órdenes de compra. Después del login, el cajero entra directamente al punto de venta y los demás roles al dashboard.
 
+Las Figuras~\ref{fig:menu-gerente} y~\ref{fig:menu-cajero} muestran cómo cambia el menú según el rol: el gerente ve todos los módulos y la administración, mientras que el cajero solo ve el punto de venta, las ventas, el inventario, los productos y los clientes.
+
+\evidencia{menu-gerente}{Menú completo del gerente general sobre el dashboard}
+\evidencia{menu-cajero}{Menú reducido del cajero de la sucursal Laureles, que inicia directamente en el punto de venta}
+
 \subsection{Catálogo}
 Permite crear, consultar, actualizar y desactivar productos, proveedores y categorías. Los registros se desactivan en lugar de eliminarse para no perder el historial de ventas y órdenes asociadas, y se pueden reactivar. Los formularios validan los datos antes de guardarlos; por ejemplo, rechazan precios vacíos o menores al costo. Cada producto puede tener una imagen, que se muestra en el catálogo y en el punto de venta.
 
@@ -339,17 +352,34 @@ Muestra las existencias de cada producto por sucursal y permite configurar su st
 \subsection{Punto de venta y ventas}
 El punto de venta permite registrar una venta con varios productos y asociarla opcionalmente a un cliente. Al confirmarla, el sistema descuenta el inventario en la misma transacción; si algún producto no tiene stock suficiente, la venta se rechaza completa y no se guarda nada. La pantalla de ventas permite consultar las ventas con filtros, ver su detalle y, para el administrador y el gerente, anular una venta, lo que devuelve las cantidades al inventario.
 
+En la Figura~\ref{fig:venta} el cajero arma una venta con varios productos. Cada tarjeta muestra el stock disponible en la sucursal, y los productos sin existencias aparecen marcados y no se pueden agregar.
+
+\evidencia{venta}{Registro de una venta en el punto de venta, con el detalle de productos, cantidades y total}
+
 \subsection{Órdenes de compra}
 Gestiona las órdenes de compra a proveedores, creadas manualmente, desde una alerta de stock o a partir de una recomendación del agente de inventario; el origen queda registrado en cada orden. Cada orden pasa por los estados pendiente, aprobada y recibida, o cancelada, y el sistema rechaza cualquier otra transición. El encargado de compras y el gerente aprueban, y el administrador y el gerente reciben. Al marcarla como recibida, las cantidades se suman al inventario y se registra la fecha real de entrega, que luego alimenta el KPI de cumplimiento de pedidos.
 
+La Figura~\ref{fig:ordenes-compra} muestra las órdenes agrupadas por estado, con su origen (manual o desde una alerta), y la Figura~\ref{fig:orden-aprobada} el detalle de una orden creada por el administrador de Laureles y aprobada por el encargado de compras.
+
+\evidencia{ordenes-compra}{Listado de órdenes de compra con filtros por estado, sucursal y proveedor}
+\evidencia{orden-aprobada}{Detalle de la orden OC-48 después de su aprobación, con el avance de estados y los usuarios que la crearon y aprobaron}
+
 \subsection{Dashboard y reportes}
 Presenta los seis KPI en tarjetas, con su meta, si la cumple y una interpretación. Al abrir un KPI se ven su definición, fórmula y fuente de datos. Incluye gráficos de ventas por sucursal, por periodo y por categoría (los dos últimos también se pueden ver como tabla), la tabla de productos más vendidos, las ventas recientes y una interpretación de los resultados. Se puede filtrar por periodo, sucursal y categoría, y la agrupación por día, semana o mes se elige según la longitud del periodo. Todos los valores se calculan con consultas a la base de datos. El dashboard se exporta en CSV o se imprime como PDF, y el inventario crítico se exporta en CSV desde el módulo de inventario. Para el administrador, el dashboard muestra solo su sucursal.
+
+\evidencia{kpi-gerente}{Dashboard del gerente con los seis KPI, los filtros, la exportación en CSV y PDF y los gráficos de ventas por periodo y por categoría}
 
 \subsection{Asistente IA}
 Reúne en una sola pantalla el chatbot y los dos agentes de inteligencia artificial. El gerente general tiene acceso a todo; el encargado de compras solo al agente de inventario, porque es quien aprueba las órdenes borrador que este genera. El administrador y el cajero no tienen acceso a la IA. Su diseño se detalla en la Sección~\ref{sec:ia}.
 
 \subsection{Administración}
 Agrupa las funciones exclusivas del gerente general: gestionar sucursales, crear, desactivar y reactivar usuarios con su rol y sucursal, y consultar la bitácora. La bitácora registra la fecha, el usuario, la acción, la entidad y el resultado (éxito o fallo) de las operaciones principales, de los eventos de seguridad como los inicios de sesión, y de cada consulta al chatbot y ejecución de los agentes. Se puede filtrar por tipo para ver solo la actividad de la IA.
+
+En la Figura~\ref{fig:admin-bitacora} se ven inicios de sesión de varios roles, la aprobación de una orden por el encargado de compras y una consulta al chatbot que falló porque el servicio de IA no estaba configurado; incluso en ese caso la consulta queda registrada con el motivo del error.
+
+\evidencia{admin-usuarios}{Gestión de usuarios con su rol, sucursal y estado}
+\evidencia{admin-sucursales}{Gestión de sucursales, incluida una sucursal desactivada}
+\evidencia{admin-bitacora}{Bitácora con operaciones, eventos de seguridad y consultas al chatbot}
 
 % =====================================================================
 \section{Chatbot y agentes de inteligencia artificial}\label{sec:ia}
