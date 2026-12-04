@@ -45,13 +45,15 @@
 
 % Evidencias gráficas (todas en el apartado de Anexos):
 %   \anexo{archivo}             -> hipervínculo "Anexo A.n" en el cuerpo del documento
-%   \evidencia{archivo}{título} -> subsección del anexo con la imagen de images/archivo
+%   \evidencia{archivo}{título}{descripción} -> subsección del anexo con la descripción y la imagen de images/archivo
 \newcommand{\anexo}[1]{\hyperref[anx:#1]{\textcolor{blue}{Anexo~\ref*{anx:#1}}}}
-\newcommand{\evidencia}[2]{%
+\newcommand{\evidencia}[3]{%
   \subsection{#2}\label{anx:#1}
+  #3
   \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{images/#1}
+    \IfFileExists{images/#1.png}{\includegraphics[width=\linewidth]{images/#1}}%
+      {\fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering Falta la imagen \texttt{images/\detokenize{#1}.png}}}}
   \end{figure}}
 
 % Fila de requerimiento funcional: \rf{número}{prioridad}{texto}
@@ -67,8 +69,9 @@
   \centering
   \includegraphics[width=6.5cm]{logo_udea.png}\par
   \vspace{2.2cm}
-  {\large\bfseries SUPERMERCADO}\par
-  {\bfseries Fundamentos en Sistemas de la Información}\par
+  {\LARGE\bfseries Canasta Verde ERP}\par\vspace{0.3cm}
+  {\large Sistema de información empresarial inteligente para la cadena de supermercados La Canasta Verde}\par\vspace{0.5cm}
+  {\bfseries Fundamentos de Sistemas de Información}\par
   \vspace{2.5cm}
   {\bfseries Por:}\par\vspace{0.4cm}
   María Camila Parra Morales \textbf{CEDULA N°} 1013006233\par\vspace{0.25cm}
@@ -149,7 +152,7 @@ Se identifican los siguientes problemas según la situación actual. El código 
 % =====================================================================
 Elegimos un sistema ERP debido a que los problemas principales de la cadena se concentran en la operación interna y no en la relación con el cliente. En este aspecto se detallan: productos agotados, inventario inmovilizado en productos de baja rotación, retrasos en el abastecimiento de las sucursales y falta de información detallada de ventas y rentabilidad. Estos problemas surgen debido a la falta de cohesión entre los diferentes departamentos, lo cual se solucionaría con una sola base de datos, de manera que cada venta actualiza el inventario y un stock bajo genera una orden de compra al proveedor.
 
-En relación con los indicadores de rendimiento (KPI), estos pueden ser calculados con datos reales y conectar los dos agentes con funciones concretas. Por ejemplo, uno para el inventario y otro para las ventas. Además, el ERP incluye un enfoque de clientes dado que cada venta queda asociada a un cliente, lo que permite medir los clientes recurrentes sin tener que construir un CRM completo.
+Un ERP también facilita los componentes analíticos e inteligentes del sistema. Como todas las operaciones quedan en la misma base de datos, los indicadores de rendimiento (KPI) se pueden calcular con datos reales y no con estimaciones, y los dos agentes de IA se pueden conectar a funciones concretas del negocio: uno analiza el inventario y otro las ventas. Además, el ERP incluye un enfoque de clientes, porque cada venta queda asociada a un cliente, lo que permite medir los clientes recurrentes sin tener que construir un CRM completo.
 % =====================================================================
 \section{Objetivos}
 % =====================================================================
@@ -343,7 +346,7 @@ Controla el acceso a la aplicación. Cada usuario inicia sesión con su correo y
 El menú cambia según el rol: el gerente ve todos los módulos y la administración (\anexo{menu-gerente}), mientras que el cajero solo ve el punto de venta, las ventas, el inventario, los productos y los clientes (\anexo{menu-cajero}).
 
 \subsection{Catálogo}
-Permite crear, consultar, actualizar y desactivar productos, proveedores y categorías. Los registros se desactivan en lugar de eliminarse para no perder el historial de ventas y órdenes asociadas, y se pueden reactivar. Los formularios validan los datos antes de guardarlos; por ejemplo, rechazan precios vacíos o menores al costo. Cada producto puede tener una imagen, que se muestra en el catálogo y en el punto de venta.
+Permite crear, consultar, actualizar y desactivar productos, proveedores y categorías. Los registros se desactivan en lugar de eliminarse para no perder el historial de ventas y órdenes asociadas, y se pueden reactivar. Los formularios validan los datos antes de guardarlos; por ejemplo, rechazan precios vacíos o menores al costo. Cada producto puede tener una imagen, que se muestra en el catálogo y en el punto de venta. Los formularios de creación y edición siguen el mismo patrón en todos los módulos de gestión (\anexo{formulario}).
 
 \subsection{Clientes}
 Permite registrar y consultar clientes (documento, nombre, teléfono y correo) con búsqueda y paginación. El cajero también puede registrar un cliente nuevo desde el punto de venta sin salir de la venta.
@@ -459,6 +462,45 @@ Se eligió al menos un KPI por cada problema identificado en la organización (P
     Periodo seleccionado & VENTA, CLIENTE & $\geq 30\,\%$ de los clientes que compraron \\ \hline
 \end{xltabular}
 }
+
+\subsection{Análisis de los KPI}
+La Tabla~\ref{tab:analisis-kpi} presenta los valores que calculó el dashboard para el periodo del 1 al 4 de diciembre de 2026, con todas las sucursales y categorías (\anexo{kpi-gerente}). Los datos son ficticios, pero los cálculos los hace el sistema con las consultas descritas en la ficha anterior.
+
+{\small
+\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{3.4cm}|C{1.9cm}|C{1.7cm}|Y|}
+  \caption{Resultados de los KPI (1 al 4 de diciembre de 2026)}\label{tab:analisis-kpi}\\
+  \hline
+  \textbf{KPI} & \textbf{Valor obtenido} & \textbf{Meta} & \textbf{¿Cumple?} & \textbf{Acción que sugiere} \\ \hline
+  \endfirsthead
+  \hline
+  \textbf{KPI} & \textbf{Valor obtenido} & \textbf{Meta} & \textbf{¿Cumple?} & \textbf{Acción que sugiere} \\ \hline
+  \endhead
+  KPI-1 Ventas totales & \$1.852.600 en 59 ventas (ticket promedio \$31.400); $-56{,}6\,\%$ frente al periodo anterior & Crecer $\geq 5\,\%$ & No & Revisar la caída por sucursal y categoría con el agente comercial \\ \hline
+  KPI-2 Margen bruto & 27,7\,\% (utilidad bruta \$513.100) & $\geq 20\,\%$ & Sí & Mantener la política de precios \\ \hline
+  KPI-3 Nivel de agotamiento & 4,1\,\% (5 de 121 registros de inventario sin stock) & $\leq 3\,\%$ & No & Reponer los productos agotados con prioridad \\ \hline
+  KPI-4 Baja rotación & 6 productos (19,4\,\% del catálogo) & $\leq 10\,\%$ del catálogo & No & Promocionar esos productos y no volver a comprarlos \\ \hline
+  KPI-5 Cumplimiento de pedidos & 50\,\% (1 de 2 órdenes a tiempo) & $\geq 90\,\%$ & No & Hacer seguimiento al proveedor con retraso \\ \hline
+  KPI-6 Clientes recurrentes & 7 de 26 clientes que compraron (26,9\,\%) & $\geq 30\,\%$ & No & Incentivar la recompra de los clientes registrados \\ \hline
+\end{xltabular}
+}
+
+\textbf{Interpretación.} La cadena es rentable, porque el margen bruto supera la meta en 7,7 puntos, pero tiene problemas operativos que coinciden con los identificados en la organización:
+
+\begin{itemize}[label=-,leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Ventas (P4):} la caída del 56,6\,\% compara solo cuatro días con los cuatro anteriores, por lo que es sensible a variaciones diarias. Con una ventana de 30 días, el agente comercial calcula una caída mucho menor, del 6\,\%, en la que Itagüí es la sucursal que más cae ($-25{,}2\,\%$) mientras Laureles crece un 16,7\,\% (\anexo{ai-comercial}). Esto muestra la importancia de elegir bien el periodo en los filtros antes de sacar conclusiones.
+  \item \textbf{Agotamiento y baja rotación (P1 y P2):} los dos indicadores están fuera de meta al mismo tiempo. Hay productos de alta demanda agotados, como el banano en Bello o la papa en Envigado, mientras otros productos acumulan inventario sin venderse. El agente de inventario prioriza la reposición de los primeros y recomienda no comprar más de los segundos (\anexo{ai-inventario}).
+  \item \textbf{Cumplimiento de pedidos (P3):} el 50\,\% está lejos de la meta, aunque el cálculo se basa en solo dos órdenes que debían entregarse en el periodo. Con más órdenes el indicador será más representativo; aun así, permite identificar en el módulo de órdenes la entrega que llegó tarde y a su proveedor.
+  \item \textbf{Clientes recurrentes (P5):} el 26,9\,\% está cerca de la meta del 30\,\%; es el indicador más fácil de mejorar con promociones dirigidas a los clientes registrados.
+\end{itemize}
+
+\subsection{Uso de los datos del dashboard por el chatbot y los agentes}
+El chatbot y los agentes no tienen datos propios: consultan las mismas funciones y consultas que alimentan el dashboard, por lo que sus cifras coinciden con las tarjetas y los gráficos. El propio dashboard incluye una tarjeta, ``Cómo usa la IA estos datos'', que lo explica al usuario y enlaza con cada herramienta.
+
+\begin{itemize}[label=-,leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Chatbot:} usa los seis KPI, las ventas por periodo, sucursal y categoría, y los datos de inventario y órdenes de compra para responder preguntas como ``¿qué sucursal tiene el menor nivel de ventas?''. Por ejemplo, las ventas del mes que responde son las mismas del KPI-1 (\anexo{ai-ventas-mes}).
+  \item \textbf{Agente de inventario:} parte del nivel de agotamiento (KPI-3) y de los productos de baja rotación (KPI-4), y combina esos datos con las tendencias del agente comercial para priorizar la reposición. Las órdenes que genera, una vez recibidas, alimentan el cumplimiento de pedidos (KPI-5).
+  \item \textbf{Agente comercial:} usa las ventas totales y el ticket promedio (KPI-1), el margen bruto (KPI-2) y las ventas por sucursal y categoría. Sus resultados se pueden contrastar con los gráficos del dashboard usando el mismo periodo y sucursal.
+\end{itemize}
 
 % =====================================================================
 \section{Pruebas realizadas y resultados obtenidos}\label{sec:pruebas}
@@ -581,6 +623,48 @@ Para que el uso de la IA no comprometiera la calidad ni la seguridad del sistema
 La IA aceleró las tareas repetitivas, como crear formularios, DTO y pruebas con estructura similar, ayudó a encontrar errores más rápido y facilitó mantener la documentación alineada con el código. Sin embargo, sus propuestas no siempre fueron correctas: en ocasiones generó código que no respetaba la arquitectura en capas, usaba versiones de librerías distintas a las del proyecto o asumía reglas de negocio que no estaban definidas. Por eso fue necesario conocer bien el dominio y el código para evaluar cada sugerencia. La principal conclusión del equipo es que la IA es útil como asistente, pero no reemplaza el criterio de quien desarrolla ni la verificación con pruebas.
 
 % =====================================================================
+\section{Limitaciones identificadas, riesgos y aspectos de seguridad}
+% =====================================================================
+\subsection{Limitaciones}
+
+\begin{itemize}[label=-,leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Datos ficticios:} el sistema se probó con datos de demostración de unos seis meses. Los KPI y las recomendaciones de los agentes son coherentes con esos datos, pero no se validaron con la operación real de un supermercado.
+  \item \textbf{Dependencia de un servicio externo de IA:} el chatbot y los textos de los agentes dependen de la API de Gemini en su capa gratuita, que tiene límites de uso. Si el servicio no responde, el chatbot no funciona, aunque los agentes siguen entregando sus cálculos.
+  \item \textbf{Variabilidad de las respuestas de la IA:} la redacción del chatbot y de los agentes puede cambiar entre ejecuciones, aunque las cifras provienen siempre de las funciones del sistema.
+  \item \textbf{Alcance funcional:} el sistema no incluye facturación electrónica, pagos, traslados entre sucursales ni envío automático de órdenes a los proveedores. El PDF del dashboard se genera con la función de imprimir del navegador.
+  \item \textbf{Pruebas y despliegue:} no hay pruebas automatizadas del frontend, el flujo de integración continua todavía no ejecuta las pruebas, y el backend desplegado puede tardar en responder la primera petición si el servicio de hosting lo suspendió por inactividad.
+\end{itemize}
+
+\subsection{Riesgos y mitigaciones}
+
+{\small
+\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{3.8cm}|Y|Y|}
+  \hline
+  \textbf{Riesgo} & \textbf{Impacto} & \textbf{Mitigación en el sistema} \\ \hline
+  \endhead
+  Respuestas incorrectas o inventadas de la IA & Decisiones basadas en datos falsos & El modelo solo accede a los datos mediante funciones de consulta; si no hay datos, lo dice (RF-13); toda respuesta se marca como generada por IA \\ \hline
+  Compras automáticas no deseadas & Inventario excesivo o gasto no autorizado & Los agentes no compran: solo crean órdenes pendientes que debe aprobar una persona con el rol adecuado (RF-17) \\ \hline
+  Acceso a funciones o sucursales no autorizadas & Operaciones indebidas o fuga de información entre sedes & Roles validados en el backend en cada petición y política de acceso por sucursal; el frontend solo oculta lo que el rol no puede usar \\ \hline
+  Inconsistencias en el inventario & Ventas de productos sin existencias o stock negativo & La venta y el descuento de stock se hacen en una transacción, con bloqueo del registro de inventario mientras se actualiza, y la base de datos impide el stock negativo \\ \hline
+  Exposición de credenciales & Uso indebido de la base de datos o de la API key & Secretos en variables de entorno, \texttt{.env} excluido del repositorio y solo un \texttt{.env.example} sin valores reales \\ \hline
+  Envío de datos del negocio a un tercero & Pérdida de confidencialidad & En el prototipo solo se usan datos ficticios; en un uso real habría que revisar las condiciones del proveedor de IA o usar un modelo propio \\ \hline
+  Indisponibilidad de la IA & El chatbot deja de responder & Mensaje ``Servicio de IA no disponible'', reintentos configurables y registro del fallo en la bitácora (RNF-08) \\ \hline
+\end{xltabular}
+}
+
+\subsection{Aspectos de seguridad}
+
+\begin{itemize}[label=-,leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Autenticación:} inicio de sesión con correo y contraseña; las contraseñas se guardan cifradas con BCrypt y el backend entrega un token JWT firmado que vence a las ocho horas.
+  \item \textbf{Autorización:} cada endpoint valida el rol con Spring Security, y el administrador y el cajero solo pueden operar sobre su sucursal. Un acceso no permitido responde 403.
+  \item \textbf{Validación de entradas:} los datos se validan en el frontend y en el backend (por ejemplo, cantidades positivas, precio mayor o igual al costo, fechas coherentes), y la base de datos tiene restricciones que impiden datos inconsistentes.
+  \item \textbf{Manejo de errores:} un manejador global devuelve errores con un código y un mensaje comprensible, sin trazas técnicas ni detalles internos.
+  \item \textbf{Secretos:} las credenciales de la base de datos, la clave JWT y la API key de Gemini se leen de variables de entorno. La API key viaja en un encabezado HTTP y nunca en la URL ni en los registros.
+  \item \textbf{Trazabilidad:} la bitácora registra los inicios de sesión exitosos y fallidos, las operaciones principales y cada uso de la IA, con usuario, fecha y resultado.
+  \item \textbf{Punto por mejorar:} el token se guarda en el \texttt{localStorage} del navegador, lo que lo expone en caso de un ataque de \textit{cross-site scripting}; la mejora propuesta es usar una \textit{cookie} \texttt{HttpOnly}.
+\end{itemize}
+
+% =====================================================================
 \section{Conclusiones y posibles mejoras}
 % =====================================================================
 \subsection{Conclusiones}
@@ -609,45 +693,102 @@ La IA aceleró las tareas repetitivas, como crear formularios, DTO y pruebas con
 \end{itemize}
 
 % =====================================================================
+\section{Enlace al repositorio e instrucciones para ejecutar y probar la solución}
+% =====================================================================
+\subsection{Repositorio}
+El código fuente está en \href{https://github.com/JCKaren/Canasta-Verde-ERP/tree/main}{\textcolor{blue}{\texttt{https://github.com/JCKaren/Canasta-Verde-ERP}}}. Contiene el backend (\texttt{backend/}), el frontend (\texttt{frontend/}), el archivo \texttt{README.md} con las instrucciones completas, las migraciones que crean la base de datos y cargan los datos de prueba, el archivo \texttt{.env.example} y la colección de Postman. Los diagramas en alta resolución están en la \href{https://drive.google.com/drive/folders/1IYAHdhrHLTVmEEfpHAg_wcPnOgm1bw7b}{\textcolor{blue}{carpeta de Google Drive}}.
+
+\subsection{Probar la versión desplegada}
+La aplicación está publicada en \href{https://canasta-verde-erp-delta.vercel.app}{\textcolor{blue}{\texttt{https://canasta-verde-erp-delta.vercel.app}}}. Si la primera carga tarda, es porque el backend se está reactivando; basta con esperar unos segundos y volver a intentar. Para probarla se puede iniciar sesión con cualquiera de los usuarios de la Tabla~\ref{tab:usuarios}, todos con la contraseña de prueba \texttt{CanastaVerde2026*}.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{6.7cm}|>{\raggedright\arraybackslash}p{3cm}|Y|}
+  \hline
+  \textbf{Correo} & \textbf{Rol} & \textbf{Qué probar} \\ \hline
+  \texttt{gerente@canastaverde.test} & Gerente general & Dashboard, chatbot, ambos agentes y administración \\ \hline
+  \texttt{compras@canastaverde.test} & Encargado de compras & Aprobar órdenes, catálogo y agente de inventario \\ \hline
+  \texttt{admin.laureles@canastaverde.test} & Administrador (Laureles) & Inventario, alertas, recibir órdenes y anular ventas \\ \hline
+  \texttt{cajero.laureles@canastaverde.test} & Cajero (Laureles) & Punto de venta y clientes \\ \hline
+\end{tabularx}
+\captionof{table}{Usuarios de prueba (datos ficticios)}\label{tab:usuarios}
+\end{center}
+
+Hay un administrador y un cajero para cada sucursal (Laureles, Envigado, Itagüí y Bello); la lista completa está en el README.
+
+\textbf{Recorrido sugerido para comprobar el flujo completo:}
+\begin{enumerate}[leftmargin=1.2cm,itemsep=2pt]
+  \item Entrar como cajero de Laureles y registrar una venta que deje un producto por debajo de su mínimo.
+  \item Entrar como administrador de Laureles, abrir la alerta en la campana de la barra superior y convertirla en una orden de compra.
+  \item Entrar como encargado de compras y aprobar la orden.
+  \item Volver como administrador, recibir la orden y comprobar que el inventario aumentó.
+  \item Entrar como gerente, revisar el dashboard, preguntar al chatbot y ejecutar los dos agentes desde el Asistente IA.
+\end{enumerate}
+
+\subsection{Ejecutar la solución localmente}
+\textbf{Requisitos:} Java 21, Maven 3.9 o superior, Docker Desktop, Node.js con \texttt{pnpm} y una API key gratuita de Gemini (opcional: sin ella el sistema funciona, pero el chatbot responde que el servicio de IA no está disponible).
+
+\begin{enumerate}[leftmargin=1.2cm,itemsep=2pt]
+  \item Clonar el repositorio y entrar en la carpeta \texttt{backend}.
+  \item Copiar \texttt{.env.example} como \texttt{.env} y definir al menos \texttt{DB\_PASSWORD}, \texttt{JWT\_SECRET} (en Base64, de al menos 32 bytes) y \texttt{GEMINI\_API\_KEY}.
+  \item Levantar la base de datos con \texttt{docker compose up -d}.
+  \item Iniciar el backend con \texttt{mvn spring-boot:run}. Al arrancar, Flyway crea las tablas y carga los datos de prueba. La API queda en \texttt{http://localhost:9090/api}.
+  \item En otra terminal, entrar en \texttt{frontend}, instalar las dependencias con \texttt{pnpm install} e iniciar la aplicación con \texttt{pnpm dev}. La interfaz queda en \texttt{http://localhost:5173}.
+\end{enumerate}
+
+Para volver a los datos de demostración iniciales se ejecuta \texttt{docker compose down -v} y luego \texttt{docker compose up -d}.
+
+\subsection{Ejecutar las pruebas}
+\begin{itemize}[label=-,leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Pruebas unitarias:} en la carpeta \texttt{backend}, ejecutar \texttt{mvn test}. No requieren base de datos ni API key.
+  \item \textbf{Pruebas de la API:} con el backend en ejecución sobre una base recién creada, importar en Postman el archivo \texttt{backend/postman/CanastaVerde-ERP.postman\_collection.json} y ejecutarlo completo, en orden, con el \textit{Collection Runner}. La colección ya trae la URL local y obtiene sola los tokens de cada rol.
+\end{itemize}
+
+Los resultados de ambas pruebas se presentan en la Sección~\ref{sec:pruebas}.
+
+% =====================================================================
 % ANEXOS
 % =====================================================================
 \clearpage
 \appendix
 \section{Anexos: evidencias gráficas de la aplicación}\label{sec:anexos}
 
-Las siguientes capturas se tomaron sobre la aplicación desplegada, con los usuarios de prueba de cada rol y los datos ficticios del sistema. Cada anexo está referenciado desde la sección del documento que describe la funcionalidad.
+Las capturas de la aplicación se tomaron sobre la versión desplegada, con los usuarios de prueba de cada rol y los datos ficticios del sistema; las de pruebas se tomaron sobre el backend local. Cada anexo tiene un título, una breve descripción de lo que demuestra y un enlace desde la sección del documento que describe la funcionalidad.
 
 % --- Autenticación y roles ---
-\evidencia{menu-gerente}{Menú completo del gerente general sobre el dashboard}
-\evidencia{menu-cajero}{Menú reducido del cajero de la sucursal Laureles en el punto de venta}
+\evidencia{menu-gerente}{Menú completo del gerente general sobre el dashboard}{Demuestra que el gerente general accede a todos los módulos del sistema, incluida la administración, y que la pantalla principal después del login es el dashboard (RF-23, RNF-01).}
+\evidencia{menu-cajero}{Menú reducido del cajero de la sucursal Laureles en el punto de venta}{Demuestra que el menú se adapta al rol: el cajero solo ve el punto de venta, las ventas, el inventario, los productos y los clientes, y entra directamente al punto de venta (RF-23).}
+
+% --- Gestión de información ---
+\evidencia{formulario}{Formulario de creación y actualización de registros}{Demuestra la gestión de datos maestros mediante un formulario con validaciones: el usuario crea o edita un registro, el sistema valida los campos y guarda los cambios en la base de datos (RF-01 a RF-03, RNF-02).}
 
 % --- Punto de venta ---
-\evidencia{venta}{Registro de una venta con varios productos en el punto de venta}
+\evidencia{venta}{Registro de una venta con varios productos en el punto de venta}{Demuestra el inicio del flujo de negocio: el cajero agrega varios productos, el sistema muestra el stock disponible de cada uno, impide agregar productos agotados y calcula el total antes de confirmar (RF-06, RF-07).}
 
 % --- Órdenes de compra ---
-\evidencia{ordenes-compra}{Listado de órdenes de compra por estado, sucursal y proveedor}
-\evidencia{orden-aprobada}{Detalle de la orden OC-48 aprobada por el encargado de compras}
+\evidencia{ordenes-compra}{Listado de órdenes de compra por estado, sucursal y proveedor}{Demuestra la gestión de órdenes de compra con sus estados (pendiente, aprobada, recibida y cancelada), su origen (manual o desde una alerta) y los filtros por sucursal y proveedor (RF-09, RF-10).}
+\evidencia{orden-aprobada}{Detalle de la orden OC-48 aprobada por el encargado de compras}{Demuestra la transición de pendiente a aprobada y la trazabilidad de la orden: quién la creó (administrador de Laureles), quién la aprobó (encargado de compras) y la fecha esperada de entrega (RF-10).}
 
 % --- Dashboard ---
-\evidencia{kpi-gerente}{Dashboard del gerente con los seis KPI y los gráficos de ventas}
+\evidencia{kpi-gerente}{Dashboard del gerente con los seis KPI y los gráficos de ventas}{Demuestra el dashboard gerencial con los seis KPI calculados desde la base de datos, los filtros por periodo, sucursal y categoría, la exportación en CSV y PDF, y los gráficos de ventas por periodo y por categoría (RF-18 a RF-22).}
 
 % --- Asistente IA ---
-\evidencia{ai-ventas-mes}{Chatbot: consulta de las ventas del mes con la función de KPI}
-\evidencia{ai-no-se}{Chatbot: respuesta explícita cuando no hay información en el sistema}
-\evidencia{ai-comercial}{Análisis del agente comercial: hallazgos, tendencias y acciones sugeridas}
-\evidencia{ai-inventario}{Análisis del agente de inventario y consulta al agente comercial}
-\evidencia{ordenes-borrador}{Confirmación para crear órdenes borrador a partir de las recomendaciones}
-\evidencia{ordenes-borradores-2}{Órdenes borrador creadas en estado pendiente}
-\evidencia{orden-ai-borrador}{Orden OC-52 generada por el agente, pendiente de aprobación humana}
+\evidencia{ai-ventas-mes}{Chatbot: consulta de las ventas del mes con la función de KPI}{Demuestra que el chatbot responde con datos reales del sistema: consulta la función de KPI, responde las ventas del mes (el mismo valor del dashboard), indica la función usada y marca la respuesta como generada por IA (RF-12, RNF-11).}
+\evidencia{ai-no-se}{Chatbot: respuesta explícita cuando no hay información en el sistema}{Demuestra que, ante una pregunta fuera del alcance del ERP (número de empleados), el chatbot no inventa una respuesta e indica explícitamente que no dispone de esa información (RF-13).}
+\evidencia{ai-comercial}{Análisis del agente comercial: hallazgos, tendencias y acciones sugeridas}{Demuestra que el agente comercial analiza las ventas por categoría y sucursal frente al periodo anterior, identifica productos en alza y en baja y sugiere acciones comerciales que se pueden contrastar con el dashboard (RF-15).}
+\evidencia{ai-inventario}{Análisis del agente de inventario y consulta al agente comercial}{Demuestra la interacción entre agentes: el agente de inventario consulta la tendencia de ventas al agente comercial y la usa para priorizar la reposición de los productos agotados o bajo el mínimo (RF-14, RF-16).}
+\evidencia{ordenes-borrador}{Confirmación para crear órdenes borrador a partir de las recomendaciones}{Demuestra que las recomendaciones del agente se convierten en órdenes solo con confirmación del usuario, que el sistema informa cuántas órdenes creará y que ninguna se envía sin aprobación (RF-17).}
+\evidencia{ordenes-borradores-2}{Órdenes borrador creadas en estado pendiente}{Demuestra el resultado de la acción: se crean las órdenes en estado pendiente, una por proveedor y sucursal, con enlace a cada una para su revisión (RF-17).}
+\evidencia{orden-ai-borrador}{Orden OC-52 generada por el agente, pendiente de aprobación humana}{Demuestra la supervisión humana: la orden generada por el agente aparece con origen ``Agente IA'', en estado pendiente y con la nota de que requiere aprobación humana antes de continuar (RF-17, RNF-11).}
 
 % --- Administración ---
-\evidencia{admin-usuarios}{Gestión de usuarios con su rol, sucursal y estado}
-\evidencia{admin-sucursales}{Gestión de sucursales}
-\evidencia{admin-bitacora}{Bitácora de operaciones, seguridad y consultas a la IA}
+\evidencia{admin-usuarios}{Gestión de usuarios con su rol, sucursal y estado}{Demuestra la administración de usuarios: cada usuario tiene un rol, una sucursal asignada y un estado activo o inactivo (RF-26).}
+\evidencia{admin-sucursales}{Gestión de sucursales}{Demuestra la gestión de sucursales con su dirección, ciudad y estado, incluida una sucursal desactivada en lugar de eliminada (RF-03).}
+\evidencia{admin-bitacora}{Bitácora de operaciones, seguridad y consultas a la IA}{Demuestra la trazabilidad del sistema: se registran inicios de sesión, operaciones como la aprobación de una orden y las consultas al chatbot, incluida una que falló porque la IA no estaba configurada, con el motivo del error (RF-24, RNF-07, RNF-08).}
 
 % --- Pruebas ---
-\evidencia{mvn-test}{Ejecución de las pruebas unitarias del backend con \texttt{mvn test}}
-\evidencia{postman-runner}{Resultado de la colección de Postman en el Collection Runner}
-\evidencia{postman-flujo}{Casos del flujo de venta a reposición en la colección de Postman}
+\evidencia{mvn-test}{Ejecución de las pruebas unitarias del backend con \texttt{mvn test}}{Demuestra que las 39 pruebas unitarias del backend se ejecutan sin fallos ni errores (BUILD SUCCESS).}
+\evidencia{postman-runner}{Resultado de la colección de Postman en el Collection Runner}{Demuestra que las 73 pruebas de integración de la API pasaron sobre el backend local con la base de datos recién creada, sin fallos ni errores.}
+\evidencia{postman-flujo}{Casos del flujo de venta a reposición en la colección de Postman}{Demuestra los casos que recorre la carpeta del flujo de negocio, desde la venta hasta la recepción de la orden y la anulación de la venta, incluidos los casos de error con su código HTTP esperado.}
 
 \end{document}
