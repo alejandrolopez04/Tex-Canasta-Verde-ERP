@@ -16,6 +16,7 @@
 \usepackage{float}
 \usepackage{needspace}
 \usepackage{caption}             % \captionof para tablas fuera de entornos flotantes
+\usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 
 % ---------- Encabezado ----------
@@ -39,12 +40,18 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{8pt}
 
-% Evidencia gráfica: \evidencia{archivo en images/ sin extensión}{pie de figura}
+% Los enlaces externos se escriben como \href{url}{\textcolor{blue}{texto}} para que se vean;
+% los de la tabla de contenido siguen sin color (hidelinks).
+
+% Evidencias gráficas (todas en el apartado de Anexos):
+%   \anexo{archivo}             -> hipervínculo "Anexo A.n" en el cuerpo del documento
+%   \evidencia{archivo}{título} -> subsección del anexo con la imagen de images/archivo
+\newcommand{\anexo}[1]{\hyperref[anx:#1]{\textcolor{blue}{Anexo~\ref*{anx:#1}}}}
 \newcommand{\evidencia}[2]{%
+  \subsection{#2}\label{anx:#1}
   \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\linewidth]{images/#1}
-    \caption{#2}\label{fig:#1}
+    \includegraphics[width=\linewidth]{images/#1}
   \end{figure}}
 
 % Fila de requerimiento funcional: \rf{número}{prioridad}{texto}
@@ -98,6 +105,8 @@ Para resolverlo proponemos un sistema ERP con una sola base de datos que integra
 El sistema incorpora inteligencia artificial mediante un chatbot que responde en lenguaje natural sobre ventas, inventario, proveedores y KPI, y dos agentes que trabajan juntos: un analista comercial que identifica tendencias de ventas y un analista de inventario que usa esas tendencias para priorizar la reposición. Sus recomendaciones se marcan como generadas por IA y requieren validación humana.
 
 La gestión se apoya en un dashboard con seis KPI calculados desde la base de datos: ventas totales, margen bruto, nivel de agotamiento, productos de baja rotación, cumplimiento de pedidos y clientes recurrentes. Cada uno está asociado a un problema identificado y tiene una meta definida.
+
+El código fuente está disponible en \href{https://github.com/JCKaren/Canasta-Verde-ERP/tree/main}{\textcolor{blue}{\texttt{github.com/JCKaren/Canasta-Verde-ERP}}}, y las evidencias gráficas de la aplicación funcionando se encuentran en los Anexos.
 
 
 
@@ -261,23 +270,19 @@ La aplicación sigue una arquitectura cliente-servidor de tres capas: un fronten
 
 En conjunto, estas tecnologías permiten ejecutar el sistema localmente siguiendo el README (RNF-12) y cubren de extremo a extremo el flujo de venta a reposición, el dashboard y la integración con IA.
 
+El código fuente completo, con el README de instalación, la colección de Postman y las migraciones de la base de datos, está en el repositorio de GitHub: \href{https://github.com/JCKaren/Canasta-Verde-ERP/tree/main}{\textcolor{blue}{\texttt{github.com/JCKaren/Canasta-Verde-ERP}}}.
+
 
 % =====================================================================
 \section[Modelo de datos o diagrama de clases/entidad-relación]{\texorpdfstring{Modelo de datos o diagrama de clases\slash entidad-relación}{Modelo de datos o diagrama de clases/entidad-relación}}
 % =====================================================================
 \textbf{Diagramas -- Proyecto Final FSI}
 
-% Guarde la imagen del diagrama como "diagrama_er.png" en la misma carpeta.
-\begin{figure}[H]
-  \centering
-  \IfFileExists{diagrama_er.png}{%
-    \includegraphics[width=\linewidth]{diagrama_er.png}%
-  }{%
-    \fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering
-      Insertar aquí el diagrama entidad-relación\\(archivo diagrama\_er.png)}}%
-  }
-  \caption{Modelo entidad-relación del sistema ERP}
-\end{figure}
+Los diagramas del proyecto, entre ellos el modelo entidad-relación, son de gran tamaño y no se leen bien dentro de este documento. Por eso se publican en alta resolución en la carpeta compartida de Google Drive:
+
+\begin{center}
+  \href{https://drive.google.com/drive/folders/1IYAHdhrHLTVmEEfpHAg_wcPnOgm1bw7b}{\textcolor{blue}{Diagramas -- Proyecto Final FSI (Google Drive)}}
+\end{center}
 
 El esquema se crea con la migración \texttt{V1\_\_esquema\_inicial.sql} y tiene trece tablas. La Tabla~\ref{tab:entidades} resume cada entidad, sus atributos principales y sus relaciones.
 
@@ -335,10 +340,7 @@ La aplicación se organiza en nueve módulos a los que se accede desde un menú 
 \subsection{Autenticación y roles}
 Controla el acceso a la aplicación. Cada usuario inicia sesión con su correo y contraseña, y el backend le entrega un token JWT con su rol (gerente, administrador de sucursal, cajero o encargado de compras). El menú solo muestra los módulos que le corresponden, y el backend vuelve a validar el rol en cada petición. El administrador y el cajero solo pueden operar sobre su propia sucursal. Por ejemplo, un cajero puede registrar ventas pero no aprobar órdenes de compra. Después del login, el cajero entra directamente al punto de venta y los demás roles al dashboard.
 
-Las Figuras~\ref{fig:menu-gerente} y~\ref{fig:menu-cajero} muestran cómo cambia el menú según el rol: el gerente ve todos los módulos y la administración, mientras que el cajero solo ve el punto de venta, las ventas, el inventario, los productos y los clientes.
-
-\evidencia{menu-gerente}{Menú completo del gerente general sobre el dashboard}
-\evidencia{menu-cajero}{Menú reducido del cajero de la sucursal Laureles, que inicia directamente en el punto de venta}
+El menú cambia según el rol: el gerente ve todos los módulos y la administración (\anexo{menu-gerente}), mientras que el cajero solo ve el punto de venta, las ventas, el inventario, los productos y los clientes (\anexo{menu-cajero}).
 
 \subsection{Catálogo}
 Permite crear, consultar, actualizar y desactivar productos, proveedores y categorías. Los registros se desactivan en lugar de eliminarse para no perder el historial de ventas y órdenes asociadas, y se pueden reactivar. Los formularios validan los datos antes de guardarlos; por ejemplo, rechazan precios vacíos o menores al costo. Cada producto puede tener una imagen, que se muestra en el catálogo y en el punto de venta.
@@ -352,34 +354,25 @@ Muestra las existencias de cada producto por sucursal y permite configurar su st
 \subsection{Punto de venta y ventas}
 El punto de venta permite registrar una venta con varios productos y asociarla opcionalmente a un cliente. Al confirmarla, el sistema descuenta el inventario en la misma transacción; si algún producto no tiene stock suficiente, la venta se rechaza completa y no se guarda nada. La pantalla de ventas permite consultar las ventas con filtros, ver su detalle y, para el administrador y el gerente, anular una venta, lo que devuelve las cantidades al inventario.
 
-En la Figura~\ref{fig:venta} el cajero arma una venta con varios productos. Cada tarjeta muestra el stock disponible en la sucursal, y los productos sin existencias aparecen marcados y no se pueden agregar.
-
-\evidencia{venta}{Registro de una venta en el punto de venta, con el detalle de productos, cantidades y total}
+En el punto de venta, cada tarjeta de producto muestra el stock disponible en la sucursal, y los productos sin existencias aparecen marcados y no se pueden agregar (\anexo{venta}).
 
 \subsection{Órdenes de compra}
 Gestiona las órdenes de compra a proveedores, creadas manualmente, desde una alerta de stock o a partir de una recomendación del agente de inventario; el origen queda registrado en cada orden. Cada orden pasa por los estados pendiente, aprobada y recibida, o cancelada, y el sistema rechaza cualquier otra transición. El encargado de compras y el gerente aprueban, y el administrador y el gerente reciben. Al marcarla como recibida, las cantidades se suman al inventario y se registra la fecha real de entrega, que luego alimenta el KPI de cumplimiento de pedidos.
 
-La Figura~\ref{fig:ordenes-compra} muestra las órdenes agrupadas por estado, con su origen (manual o desde una alerta), y la Figura~\ref{fig:orden-aprobada} el detalle de una orden creada por el administrador de Laureles y aprobada por el encargado de compras.
-
-\evidencia{ordenes-compra}{Listado de órdenes de compra con filtros por estado, sucursal y proveedor}
-\evidencia{orden-aprobada}{Detalle de la orden OC-48 después de su aprobación, con el avance de estados y los usuarios que la crearon y aprobaron}
+Las órdenes se agrupan por estado y muestran su origen: manual, desde una alerta o generada por el agente (\anexo{ordenes-compra}). El detalle de cada orden muestra el avance de estados y quién la creó y aprobó; por ejemplo, una orden creada por el administrador de Laureles y aprobada por el encargado de compras (\anexo{orden-aprobada}).
 
 \subsection{Dashboard y reportes}
 Presenta los seis KPI en tarjetas, con su meta, si la cumple y una interpretación. Al abrir un KPI se ven su definición, fórmula y fuente de datos. Incluye gráficos de ventas por sucursal, por periodo y por categoría (los dos últimos también se pueden ver como tabla), la tabla de productos más vendidos, las ventas recientes y una interpretación de los resultados. Se puede filtrar por periodo, sucursal y categoría, y la agrupación por día, semana o mes se elige según la longitud del periodo. Todos los valores se calculan con consultas a la base de datos. El dashboard se exporta en CSV o se imprime como PDF, y el inventario crítico se exporta en CSV desde el módulo de inventario. Para el administrador, el dashboard muestra solo su sucursal.
 
-\evidencia{kpi-gerente}{Dashboard del gerente con los seis KPI, los filtros, la exportación en CSV y PDF y los gráficos de ventas por periodo y por categoría}
+El dashboard del gerente con los seis KPI, los filtros, la exportación y los gráficos se muestra en el \anexo{kpi-gerente}.
 
 \subsection{Asistente IA}
-Reúne en una sola pantalla el chatbot y los dos agentes de inteligencia artificial. El gerente general tiene acceso a todo; el encargado de compras solo al agente de inventario, porque es quien aprueba las órdenes borrador que este genera. El administrador y el cajero no tienen acceso a la IA. Su diseño se detalla en la Sección~\ref{sec:ia}.
+Reúne en una sola pantalla el chatbot y los dos agentes de inteligencia artificial. El gerente general tiene acceso a todo; el encargado de compras solo al agente de inventario, porque es quien aprueba las órdenes borrador que este genera. El administrador y el cajero no tienen acceso a la IA. Su diseño y sus evidencias se detallan en la Sección~\ref{sec:ia}.
 
 \subsection{Administración}
 Agrupa las funciones exclusivas del gerente general: gestionar sucursales, crear, desactivar y reactivar usuarios con su rol y sucursal, y consultar la bitácora. La bitácora registra la fecha, el usuario, la acción, la entidad y el resultado (éxito o fallo) de las operaciones principales, de los eventos de seguridad como los inicios de sesión, y de cada consulta al chatbot y ejecución de los agentes. Se puede filtrar por tipo para ver solo la actividad de la IA.
 
-En la Figura~\ref{fig:admin-bitacora} se ven inicios de sesión de varios roles, la aprobación de una orden por el encargado de compras y una consulta al chatbot que falló porque el servicio de IA no estaba configurado; incluso en ese caso la consulta queda registrada con el motivo del error.
-
-\evidencia{admin-usuarios}{Gestión de usuarios con su rol, sucursal y estado}
-\evidencia{admin-sucursales}{Gestión de sucursales, incluida una sucursal desactivada}
-\evidencia{admin-bitacora}{Bitácora con operaciones, eventos de seguridad y consultas al chatbot}
+Las evidencias de este módulo son la gestión de usuarios (\anexo{admin-usuarios}), la de sucursales, incluida una sucursal desactivada (\anexo{admin-sucursales}), y la bitácora (\anexo{admin-bitacora}). En esta última se ven inicios de sesión de varios roles, la aprobación de una orden por el encargado de compras y una consulta al chatbot que falló porque el servicio de IA todavía no estaba configurado; incluso en ese caso la consulta queda registrada con el motivo del error (RNF-08).
 
 % =====================================================================
 \section{Chatbot y agentes de inteligencia artificial}\label{sec:ia}
@@ -395,6 +388,8 @@ El módulo de IA usa la API de Google Gemini mediante \textit{function calling}.
 
 Las funciones que puede usar el chatbot son: listar sucursales y categorías, consultar los KPI, resumen de ventas, tendencias de productos, productos en riesgo de agotamiento, buscar un producto en el inventario, consultar órdenes de compra por estado y pedir la recomendación de reposición del agente de inventario. Si las funciones no devuelven datos suficientes, el chatbot lo dice explícitamente (RF-13).
 
+Por ejemplo, ante la pregunta por las ventas del mes, el chatbot consulta la función de KPI y responde con el valor de las ventas totales, indicando la función que usó (\anexo{ai-ventas-mes}). En cambio, cuando se le pregunta cuántos empleados tiene la empresa, responde que no dispone de esa información porque el sistema no gestiona recursos humanos (\anexo{ai-no-se}).
+
 \subsection{Agentes}
 \begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{2.4cm}|Y|Y|}
   \hline
@@ -405,16 +400,16 @@ Las funciones que puede usar el chatbot son: listar sucursales y categorías, co
   Acción & Crea órdenes borrador en estado pendiente & -- \\ \hline
 \end{xltabular}
 
-El \textbf{agente comercial} clasifica la tendencia de cada producto comparando sus ventas con las del periodo anterior: en alza si crecen más de un 15\,\%, en baja si caen más de un 15\,\% y estable en otro caso.
+El \textbf{agente comercial} clasifica la tendencia de cada producto comparando sus ventas con las del periodo anterior: en alza si crecen más de un 15\,\%, en baja si caen más de un 15\,\% y estable en otro caso. Su análisis presenta los hallazgos del periodo, las tendencias por producto y las acciones comerciales sugeridas (\anexo{ai-comercial}).
 
 El \textbf{agente de inventario} calcula un puntaje para cada producto: 35 puntos si está agotado, hasta 35 por el déficit frente al mínimo y hasta 30 según la tendencia de ventas (alza 30, producto nuevo 25, estable 20, baja 10, sin ventas 0). La prioridad es alta con 75 puntos o más, media desde 35 y baja por debajo de 35. La cantidad sugerida es el stock mínimo $\times$ 2 $-$ el stock actual, ajustada por la tendencia.
 
-\textbf{Interacción entre agentes (RF-16):} antes de priorizar, el agente de inventario le pide al agente comercial la tendencia de ventas de cada producto (últimos 30 días frente a los 30 anteriores). Un producto en alza sube de prioridad y su cantidad sugerida aumenta un 20\,\%; uno en baja solo se repone hasta el mínimo. La consulta entre agentes queda registrada en la bitácora.
+\textbf{Interacción entre agentes (RF-16):} antes de priorizar, el agente de inventario le pide al agente comercial la tendencia de ventas de cada producto (últimos 30 días frente a los 30 anteriores). Un producto en alza sube de prioridad y su cantidad sugerida aumenta un 20\,\%; uno en baja solo se repone hasta el mínimo. La consulta entre agentes se muestra en pantalla junto con el análisis del agente de inventario (\anexo{ai-inventario}) y queda registrada en la bitácora.
 
-\textbf{Supervisión humana (RF-17):} ningún agente compra. Las recomendaciones se convierten en órdenes en estado pendiente con origen AGENTE, una por proveedor y sucursal, que una persona debe aprobar.
+\textbf{Supervisión humana (RF-17):} ningún agente compra. Las recomendaciones se convierten en órdenes en estado pendiente con origen AGENTE, una por proveedor y sucursal, que una persona debe aprobar. Antes de crearlas, el sistema pide confirmación e informa cuántas órdenes se generarán (\anexo{ordenes-borrador}); luego muestra los borradores creados con enlace a cada orden (\anexo{ordenes-borradores-2}). En el módulo de órdenes, cada borrador aparece con origen ``Agente IA'', estado pendiente y la nota de que requiere aprobación humana (\anexo{orden-ai-borrador}).
 
 \subsection{Transparencia y manejo de errores}
-Toda respuesta de la IA incluye la etiqueta ``Generado por IA -- requiere validación'' y el modelo usado (RNF-11). Si Gemini falla o no hay API key, el chatbot muestra el mensaje ``Servicio de IA no disponible'' (RNF-08), y los agentes entregan igualmente sus cálculos sin el texto generado. La API key solo se lee del archivo \texttt{.env} y nunca aparece en la URL ni en los registros.
+Toda respuesta de la IA incluye la etiqueta ``Generado por IA -- requiere validación'' (RNF-11), visible en todas las evidencias del chatbot y los agentes, y la respuesta del backend indica además el modelo usado. Si Gemini falla o no hay API key, el chatbot muestra el mensaje ``Servicio de IA no disponible'' (RNF-08), y los agentes entregan igualmente sus cálculos sin el texto generado. La API key solo se lee del archivo \texttt{.env} y nunca aparece en la URL ni en los registros.
 
 % =====================================================================
 \section{Definición de los seis KPIs}
@@ -532,5 +527,42 @@ La IA aceleró las tareas repetitivas, como crear formularios, DTO y pruebas con
   \item \textbf{Fidelización de clientes:} con los datos de clientes recurrentes se podrían crear promociones o un programa de puntos, que es el paso natural hacia funciones de CRM si la cadena lo necesita en el futuro.
   \item \textbf{Disponibilidad de la IA:} el sistema usa la capa gratuita de Gemini, que tiene límites de uso. Para un uso real convendría un plan de pago o un modelo alternativo configurado como respaldo, además de guardar en caché las respuestas a preguntas frecuentes.
 \end{itemize}
+
+% =====================================================================
+% ANEXOS
+% =====================================================================
+\clearpage
+\appendix
+\section{Anexos: evidencias gráficas de la aplicación}\label{sec:anexos}
+
+Las siguientes capturas se tomaron sobre la aplicación desplegada, con los usuarios de prueba de cada rol y los datos ficticios del sistema. Cada anexo está referenciado desde la sección del documento que describe la funcionalidad.
+
+% --- Autenticación y roles ---
+\evidencia{menu-gerente}{Menú completo del gerente general sobre el dashboard}
+\evidencia{menu-cajero}{Menú reducido del cajero de la sucursal Laureles en el punto de venta}
+
+% --- Punto de venta ---
+\evidencia{venta}{Registro de una venta con varios productos en el punto de venta}
+
+% --- Órdenes de compra ---
+\evidencia{ordenes-compra}{Listado de órdenes de compra por estado, sucursal y proveedor}
+\evidencia{orden-aprobada}{Detalle de la orden OC-48 aprobada por el encargado de compras}
+
+% --- Dashboard ---
+\evidencia{kpi-gerente}{Dashboard del gerente con los seis KPI y los gráficos de ventas}
+
+% --- Asistente IA ---
+\evidencia{ai-ventas-mes}{Chatbot: consulta de las ventas del mes con la función de KPI}
+\evidencia{ai-no-se}{Chatbot: respuesta explícita cuando no hay información en el sistema}
+\evidencia{ai-comercial}{Análisis del agente comercial: hallazgos, tendencias y acciones sugeridas}
+\evidencia{ai-inventario}{Análisis del agente de inventario y consulta al agente comercial}
+\evidencia{ordenes-borrador}{Confirmación para crear órdenes borrador a partir de las recomendaciones}
+\evidencia{ordenes-borradores-2}{Órdenes borrador creadas en estado pendiente}
+\evidencia{orden-ai-borrador}{Orden OC-52 generada por el agente, pendiente de aprobación humana}
+
+% --- Administración ---
+\evidencia{admin-usuarios}{Gestión de usuarios con su rol, sucursal y estado}
+\evidencia{admin-sucursales}{Gestión de sucursales}
+\evidencia{admin-bitacora}{Bitácora de operaciones, seguridad y consultas a la IA}
 
 \end{document}
