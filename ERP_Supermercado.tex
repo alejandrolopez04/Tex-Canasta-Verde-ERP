@@ -1,0 +1,369 @@
+\documentclass[12pt,letterpaper]{article}
+
+% ---------- Paquetes ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}              % fuente estándar de LaTeX (Latin Modern)
+\usepackage[margin=2.54cm,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xltabular}           % tablas que cruzan páginas
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Encabezado ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Entrega Final Semestre - Supermercado}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- Títulos numerados (estilo estándar de LaTeX) ----------
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\titleformat{\section}{\needspace{8\baselineskip}\normalfont\raggedright\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\needspace{7\baselineskip}\normalfont\raggedright\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\needspace{6\baselineskip}\normalfont\raggedright\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+% ---------- Utilidades para tablas ----------
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.35}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+
+% Fila de requerimiento funcional: \rf{número}{prioridad}{texto}
+\newcommand{\rf}[3]{\textbf{#1} & #2 & #3 \\ \hline}
+
+\begin{document}
+
+% =====================================================================
+% PORTADA
+% =====================================================================
+\begin{titlepage}
+  \thispagestyle{fancy}
+  \centering
+  \includegraphics[width=6.5cm]{logo_udea.png}\par
+  \vspace{2.2cm}
+  {\large\bfseries SUPERMERCADO}\par
+  {\bfseries Fundamentos en Sistemas de la Información}\par
+  \vspace{2.5cm}
+  {\bfseries Por:}\par\vspace{0.4cm}
+  María Camila Parra Morales \textbf{CEDULA N°} 1013006233\par\vspace{0.25cm}
+  Elkin Alejandro Lopez Clavijo \textbf{CEDULA N°} 1090377346\par\vspace{0.25cm}
+  Karen Jimenez Castro \textbf{CEDULA N°} 1094244076\par\vspace{0.25cm}
+  Julian David Quintero Marin \textbf{CEDULA N°} 1007406630\par\vspace{0.25cm}
+  Alejandro Ruiz Gonzalez \textbf{CEDULA N°} 1033486567\par
+  \vfill
+  {\bfseries DOCENTE:}\par
+  DIEGO JOSE LUIS BOTIA VALDERRAMA\par
+  \vspace{0.6cm}
+  {\bfseries UNIVERSIDAD DE ANTIOQUIA\\
+   FACULTAD DE INGENIERÍA\\
+   SEMESTRE 2026-2\\
+   4 de Diciembre del 2026}\par
+  \vspace{1.5cm}
+\end{titlepage}
+\setcounter{page}{2}
+
+% =====================================================================
+% TABLA DE CONTENIDO
+% =====================================================================
+\renewcommand{\contentsname}{Tabla de contenido}
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Resumen ejecutivo}
+% =====================================================================
+La Canasta Verde es una cadena mediana de supermercados con cuatro sedes en el área metropolitana de Medellín. Hoy cada sucursal registra sus ventas en un sistema POS independiente y lleva el inventario y los pedidos en hojas de cálculo, por lo que la información se consolida a mano una vez al mes. Esto provoca productos agotados, inventario inmovilizado en artículos de baja rotación, retrasos en el abastecimiento y reportes gerenciales tardíos y con criterios distintos en cada sede.
+
+Para resolverlo proponemos un sistema ERP con una sola base de datos que integra ventas, inventario, compras, proveedores y clientes. Cada venta descuenta automáticamente el stock, y cuando un producto baja de su mínimo se genera una alerta que puede convertirse en una orden de compra, la cual pasa por aprobación y, al recibirse, actualiza el inventario. Elegimos un ERP y no un CRM porque los problemas principales están en la operación interna; aun así, asociar cada venta a un cliente permite medir la recurrencia sin construir un CRM completo.
+
+El sistema incorpora inteligencia artificial mediante un chatbot que responde en lenguaje natural sobre ventas, inventario, proveedores y KPI, y dos agentes que trabajan juntos: un analista comercial que identifica tendencias de ventas y un analista de inventario que usa esas tendencias para priorizar la reposición. Sus recomendaciones se marcan como generadas por IA y requieren validación humana.
+
+La gestión se apoya en un dashboard con seis KPI calculados desde la base de datos: ventas totales, margen bruto, nivel de agotamiento, productos de baja rotación, cumplimiento de pedidos y clientes recurrentes. Cada uno está asociado a un problema identificado y tiene una meta definida.
+
+
+
+% =====================================================================
+\section{Descripción general}
+% =====================================================================
+\subsection{Descripción de la organización}
+
+La Canasta Verde es una cadena de supermercados mediana que cuenta con cuatro sedes en el área metropolitana de Medellín. Aquí se pueden encontrar alimentos, productos de limpieza e insumos para el hogar. Cada sucursal dispone de un administrador encargado de gestionar el stock local y emitir órdenes a los proveedores, mientras que la gerencia general y el departamento de compras coordinan las negociaciones globales.
+
+Actualmente cada sucursal registra sus ventas en un sistema POS independiente y lleva el inventario y los pedidos en hojas de cálculo. La información se consolida una vez al mes, a mano, para el informe de la gerencia.
+
+\subsection{Problema empresarial}
+
+Se identifican los siguientes problemas según la situación actual:
+
+\begin{itemize}[label=-,leftmargin=1.2cm,itemsep=0pt]
+  \item \textbf{Ventas:} el sistema POS de cada sucursal registra la venta pero esta no tiene efecto o conexión con el inventario.
+  \item \textbf{Inventario:} semanalmente cada administrador revisa existencias de forma manual usando Excel.
+  \item \textbf{Abastecimiento:} los pedidos a proveedores se hacen por teléfono o WhatsApp cuando se identifican los faltantes.
+  \item \textbf{Clientes:} se piden datos a los clientes pero no se usan para analizar.
+  \item \textbf{Información gerencial:} el informe mensual llega tarde y cada sucursal tiene criterios diferentes.
+\end{itemize}
+
+\subsection{Clases de usuarios y características}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.3cm}|Y|}
+  \hline
+  \textbf{Usuario} & \textbf{Descripción de uso} \\ \hline
+  Gerente general & Usa el aplicativo para consultar el dashboard, los reportes y los agentes, y usa el chatbot \\ \hline
+  Administrador & Usa el aplicativo para gestionar el inventario de su sucursal y crear y recibir órdenes de compra \\ \hline
+  Cajero & Usa el aplicativo para registrar ventas \\ \hline
+  Encargado de compras & Usa el aplicativo para gestionar proveedores y aprobar órdenes de compra \\ \hline
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\section{Justificación del sistema seleccionado: CRM, ERP}
+% =====================================================================
+Elegimos un sistema ERP debido a que los problemas principales de la cadena se concentran en la operación interna y no en la relación con el cliente. En este aspecto se detallan: productos agotados, inventario inmovilizado en productos de baja rotación, retrasos en el abastecimiento de las sucursales y falta de información detallada de ventas y rentabilidad. Estos problemas surgen debido a la falta de cohesión entre los diferentes departamentos, lo cual se solucionaría con una sola base de datos, de manera que cada venta actualiza el inventario y un stock bajo genera una orden de compra al proveedor.
+
+En relación con los indicadores de rendimiento (KPI), estos pueden ser calculados con datos reales y conectar los dos agentes con funciones concretas. Por ejemplo, uno para el inventario y otro para las ventas. Además, el ERP incluye un enfoque de clientes dado que cada venta queda asociada a un cliente, lo que permite medir los clientes recurrentes sin tener que construir un CRM completo.
+% =====================================================================
+\section{Objetivos}
+% =====================================================================
+\subsection{Objetivo general}
+
+Diseñar un sistema ERP con apoyo de inteligencia artificial para La Canasta Verde que integre en una sola base de datos las ventas, el inventario, las compras, los proveedores y los clientes de sus cuatro sucursales. Con esto se busca reducir los agotamientos y los retrasos en el abastecimiento, y contar con información gerencial confiable y oportuna para la toma de decisiones.
+
+\subsection{Objetivos específicos}
+
+\begin{enumerate}[leftmargin=1.2cm,itemsep=2pt]
+  \item Centralizar la información de productos, proveedores, sucursales, clientes e inventario en una única base de datos compartida por todas las sedes.
+  \item Automatizar el flujo de venta a reposición, de modo que cada venta descuente el stock, se generen alertas cuando un producto quede bajo su mínimo y se gestionen órdenes de compra con sus estados hasta la recepción.
+  \item Implementar un chatbot que responda en lenguaje natural preguntas sobre ventas, inventario, proveedores y KPI a partir de los datos del sistema.
+  \item Desarrollar dos agentes de IA, uno de inventario y otro comercial, que interactúen entre sí para priorizar la reposición según la tendencia de ventas y propongan acciones que valide una persona.
+  \item Construir un dashboard con seis KPI, gráficos y filtros por periodo, sucursal y categoría, además de reportes exportables en CSV o PDF.
+  \item Garantizar la seguridad, la integridad y la trazabilidad del sistema mediante roles de usuario, validaciones, transacciones y una bitácora de operaciones y ejecuciones de los agentes.
+\end{enumerate}
+
+% =====================================================================
+\section{Funcionalidades del sistema}
+% =====================================================================
+\subsection{Requerimientos funcionales}
+
+\subsubsection{Gestión de datos}
+\begin{xltabular}{\linewidth}{|C{2cm}|C{2.1cm}|Y|}
+  \hline
+  \textbf{Número} & \textbf{Prioridad} & \centering\arraybackslash\textbf{Requerimiento} \\ \hline
+  \endhead
+  \rf{RF-01}{A}{Crear, consultar, actualizar y desactivar productos (código, nombre, categoría, costo, precio, proveedor)}
+  \rf{RF-02}{A}{Crear, consultar, actualizar y desactivar proveedores}
+  \rf{RF-03}{A}{Gestionar sucursales}
+  \rf{RF-04}{A}{Registrar y consultar clientes (documento, nombre, contacto)}
+  \rf{RF-05}{A}{Consultar el inventario por sucursal y configurar el stock mínimo de cada producto}
+\end{xltabular}
+
+\subsubsection{\texorpdfstring{Flujo de negocio (venta $\rightarrow$ reposición)}{Flujo de negocio (venta - reposición)}}
+\begin{xltabular}{\linewidth}{|C{2cm}|C{2.1cm}|Y|}
+  \hline
+  \rf{RF-06}{A}{Registrar una venta con varios productos, asociada opcionalmente a un cliente}
+  \rf{RF-07}{A}{Descontar automáticamente el inventario al confirmar la venta y rechazarla si no hay stock suficiente}
+  \rf{RF-08}{A}{Generar una alerta cuando un producto quede por debajo de su stock mínimo}
+  \rf{RF-09}{A}{Crear una orden de compra a un proveedor, manual o a partir de una alerta}
+  \rf{RF-10}{A}{Cambiar el estado de la orden: pendiente $\rightarrow$ aprobada $\rightarrow$ recibida / cancelada}
+  \rf{RF-11}{A}{Al recibir la orden, sumar las cantidades al inventario y registrar la fecha real de entrega}
+\end{xltabular}
+
+\subsubsection{Inteligencia artificial, chatbot y agentes}
+\begin{xltabular}{\linewidth}{|C{2cm}|C{2.1cm}|Y|}
+  \hline
+  \rf{RF-12}{A}{Chatbot que responda en lenguaje natural preguntas sobre ventas, inventario, proveedores y KPI usando funciones del sistema}
+  \rf{RF-13}{A}{Si el chatbot no tiene datos para responder, debe decirlo explícitamente}
+  \rf{RF-14}{A}{Agente analista de inventario: detecta productos bajo el mínimo y de baja rotación, propone cantidades de reposición y explica sus criterios}
+  \rf{RF-15}{A}{Agente analista comercial: analiza las ventas por producto, sucursal y periodo, identifica tendencias y sugiere acciones}
+  \rf{RF-16}{A}{Interacción entre agentes: el agente de inventario usa la tendencia de ventas del agente comercial para priorizar la reposición}
+  \rf{RF-17}{M}{Convertir una recomendación del agente en un borrador de orden de compra que debe aprobar un humano}
+\end{xltabular}
+
+\subsubsection{Dashboard y reportes}
+\begin{xltabular}{\linewidth}{|C{2cm}|C{2.1cm}|Y|}
+  \hline
+  \rf{RF-18}{A}{Mostrar un dashboard con 6 KPI en tarjetas, calculados a partir de la base de datos}
+  \rf{RF-19}{A}{Mostrar al menos 2 gráficos (ventas por sucursal y ventas por periodo)}
+  \rf{RF-20}{A}{Filtrar el dashboard por periodo, sucursal y categoría}
+  \rf{RF-21}{A}{Mostrar una interpretación breve de los resultados}
+  \rf{RF-22}{A}{Consultar y exportar un reporte (ventas o inventario crítico) en CSV o PDF}
+\end{xltabular}
+
+\subsubsection{Seguridad y trazabilidad}
+\begin{xltabular}{\linewidth}{|C{2cm}|C{2.1cm}|Y|}
+  \hline
+  \rf{RF-23}{M}{Inicio de sesión con roles (gerente, administrador, cajero, comprador)}
+  \rf{RF-24}{A}{Registrar en una bitácora las operaciones principales y las ejecuciones de los agentes}
+\end{xltabular}
+
+\subsection{Requerimientos no funcionales}
+
+{\small
+\begin{xltabular}{\linewidth}{|C{1.7cm}|>{\raggedright\arraybackslash}p{2.75cm}|Y|Y|}
+  \hline
+  \textbf{Número} & \centering\textbf{Categoría} & \centering\textbf{Requerimiento} & \centering\arraybackslash\textbf{Criterio de verificación} \\ \hline
+  \endhead
+  \textbf{RNF-01} & Usabilidad & Menú de navegación consistente entre los módulos & Llegar a cualquier módulo en 2 clics como máximo \\ \hline
+  \textbf{RNF-02} & Seguridad & Validar las entradas en el frontend y en el backend & Una cantidad negativa o un precio vacío se rechaza con un mensaje \\ \hline
+  \textbf{RNF-03} & Seguridad & Guardar las credenciales y la API key del modelo en variables de entorno & El repositorio no tiene secretos y solo incluye \texttt{.env.example} \\ \hline
+  \textbf{RNF-04} & Integridad & Que el stock nunca quede negativo y que el precio sea mayor o igual al costo & Hay reglas en el backend y restricciones en la base de datos \\ \hline
+  \textbf{RNF-05} & Integridad & Registrar la venta y descontar el stock en una sola transacción & Si falla un paso, no se guarda nada \\ \hline
+  \textbf{RNF-06} & Mantenibilidad & Organizar el código en capas: controlador, servicio, repositorio y módulo de IA & La estructura de carpetas se ve en el repositorio \\ \hline
+  \textbf{RNF-07} & Trazabilidad & Guardar la fecha, el usuario, la acción y el resultado de las operaciones y los agentes & Hay una tabla de bitácora que se puede consultar \\ \hline
+  \textbf{RNF-08} & Confiabilidad & Mostrar errores comprensibles y sin trazas técnicas & Si la API de IA falla, aparece ``Servicio de IA no disponible'' \\ \hline
+  \textbf{RNF-09} & Rendimiento & Que el dashboard cargue en menos de 3\,s con los datos de prueba & Se mide en la demostración \\ \hline
+  \textbf{RNF-10} & Privacidad & Usar solo datos ficticios & Los datos se generan con un script de prueba \\ \hline
+  \textbf{RNF-11} & Transparencia de IA & Marcar las respuestas de la IA con la etiqueta ``Generado por IA -- requiere validación'' & Se ve en las capturas del chatbot y los agentes \\ \hline
+  \textbf{RNF-12} & Portabilidad & Que el sistema se pueda ejecutar localmente siguiendo el README & Otra persona del equipo lo levanta desde cero \\ \hline
+\end{xltabular}
+}
+
+% =====================================================================
+\section{Tecnologías utilizadas y justificación}
+% =====================================================================
+La aplicación sigue una arquitectura cliente-servidor de tres capas: un frontend web que consume una API REST, un backend que concentra la lógica de negocio y la integración con IA, y una base de datos relacional. Esta separación permite trabajar en paralelo cada parte y cumple con la organización en capas definida en el RNF-06.
+
+\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{3cm}|Y|}
+  \hline
+  \textbf{Capa} & \textbf{Tecnología} & \textbf{Justificación} \\ \hline
+  \endhead
+  Backend & Spring Boot (Java) & Facilita estructurar el código en controladores, servicios y repositorios, y manejar transacciones para que la venta y el descuento de stock se registren juntos (RNF-05). El equipo ya lo había usado en laboratorios anteriores de la materia. \\ \hline
+  Frontend & React & Permite construir la interfaz por componentes reutilizables (formularios, tablas, tarjetas de KPI, chatbot) y mantener un menú de navegación consistente entre módulos (RNF-01). \\ \hline
+  Base de datos & PostgreSQL & Base de datos relacional adecuada para un ERP, donde las entidades (productos, inventario, ventas, órdenes de compra) están fuertemente relacionadas. Permite definir restricciones como stock no negativo y precio mayor o igual al costo (RNF-04), y calcular los KPI con consultas SQL verificables. \\ \hline
+  Visualización & \text{Recharts} & Se integra con React para mostrar los gráficos de ventas por sucursal y por periodo del dashboard (RF-19), actualizados según los filtros seleccionados. \\ \hline
+  Inteligencia artificial & API de Google Gemini & Permite que el chatbot y los agentes respondan en lenguaje natural usando llamadas a funciones del backend, de modo que sus respuestas se basen en los datos reales del sistema y no en información inventada (RF-12, RF-13). \\ \hline
+  Control de versiones & Git y GitHub & Permite el trabajo colaborativo de los cinco integrantes, mantiene el historial de cambios y es el medio de entrega del código fuente. \\ \hline
+  Configuración & Variables de entorno (\texttt{.env}) & Mantiene las credenciales de la base de datos y la API key del modelo fuera del repositorio, que solo incluye un \texttt{.env.example} (RNF-03). \\ \hline
+\end{xltabular}
+
+En conjunto, estas tecnologías permiten ejecutar el sistema localmente siguiendo el README (RNF-12) y cubren de extremo a extremo el flujo de venta a reposición, el dashboard y la integración con IA.
+
+
+% =====================================================================
+\section[Modelo de datos o diagrama de clases/entidad-relación]{\texorpdfstring{Modelo de datos o diagrama de clases\slash entidad-relación}{Modelo de datos o diagrama de clases/entidad-relación}}
+% =====================================================================
+\textbf{Diagramas -- Proyecto Final FSI}
+
+% Guarde la imagen del diagrama como "diagrama_er.png" en la misma carpeta.
+\begin{figure}[H]
+  \centering
+  \IfFileExists{diagrama_er.png}{%
+    \includegraphics[width=\linewidth]{diagrama_er.png}%
+  }{%
+    \fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering
+      Insertar aquí el diagrama entidad-relación\\(archivo diagrama\_er.png)}}%
+  }
+  \caption{Modelo entidad-relación del sistema ERP}
+\end{figure}
+
+\clearpage
+
+% =====================================================================
+\section{Descripción de los módulos implementados}
+% =====================================================================
+La aplicación se organiza en nueve módulos a los que se accede desde un menú lateral común. Cada módulo se apoya en la misma base de datos, de modo que una operación en uno de ellos se refleja de inmediato en los demás. La Tabla~\ref{tab:modulos} resume los módulos, sus usuarios y los requerimientos que cubren.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.2cm}|Y|>{\raggedright\arraybackslash}p{2.6cm}|}
+  \hline
+  \textbf{Módulo} & \textbf{Usuarios principales} & \textbf{Requerimientos} \\ \hline
+  Autenticación y roles & Todos & RF-23 \\ \hline
+  Gestión de datos maestros & Administrador, encargado de compras & RF-01 a RF-04 \\ \hline
+  Inventario & Administrador & RF-05, RF-08 \\ \hline
+  Ventas & Cajero & RF-06, RF-07 \\ \hline
+  Compras & Administrador, encargado de compras & RF-09 a RF-11, RF-17 \\ \hline
+  Chatbot & Gerente general & RF-12, RF-13 \\ \hline
+  Agentes inteligentes & Gerente general, administrador & RF-14 a RF-16 \\ \hline
+  Dashboard y reportes & Gerente general & RF-18 a RF-22 \\ \hline
+  Bitácora & Gerente general & RF-24 \\ \hline
+\end{tabularx}
+\captionof{table}{Módulos del sistema}\label{tab:modulos}
+\end{center}
+
+\subsection{Autenticación y roles}
+Controla el acceso a la aplicación. Cada usuario inicia sesión con un rol (gerente, administrador, cajero o comprador) y el menú solo muestra los módulos que le corresponden. Por ejemplo, un cajero puede registrar ventas pero no aprobar órdenes de compra.
+
+\subsection{Gestión de datos maestros}
+Permite crear, consultar, actualizar y desactivar productos, proveedores, sucursales y clientes. Los registros se desactivan en lugar de eliminarse para no perder el historial de ventas y órdenes asociadas. Los formularios validan los datos antes de guardarlos; por ejemplo, rechazan precios vacíos o menores al costo.
+
+\subsection{Inventario}
+Muestra las existencias de cada producto por sucursal y permite configurar su stock mínimo. Cuando un producto queda por debajo de ese mínimo, el sistema genera una alerta visible para el administrador, que puede convertirla directamente en una orden de compra.
+
+\subsection{Ventas}
+Permite al cajero registrar una venta con varios productos y asociarla opcionalmente a un cliente. Al confirmarla, el sistema descuenta el inventario en la misma transacción; si algún producto no tiene stock suficiente, la venta se rechaza completa y no se guarda nada.
+
+\subsection{Compras}
+Gestiona las órdenes de compra a proveedores, creadas manualmente, desde una alerta de stock o a partir de una recomendación del agente de inventario. Cada orden pasa por los estados pendiente, aprobada y recibida, o cancelada. Al marcarla como recibida, las cantidades se suman al inventario y se registra la fecha real de entrega, que luego alimenta el KPI de cumplimiento de pedidos.
+
+\subsection{Chatbot}
+Responde en lenguaje natural preguntas sobre ventas, inventario, proveedores y KPI, consultando las funciones del backend en lugar de inventar datos. Si no tiene información para responder, lo indica explícitamente. Su diseño se detalla en la sección del chatbot.
+
+\subsection{Agentes inteligentes}
+Incluye dos agentes que trabajan juntos. El \textbf{agente comercial} analiza las ventas por producto, sucursal y periodo, e identifica tendencias. El \textbf{agente de inventario} detecta productos bajo el mínimo o de baja rotación y usa la tendencia del agente comercial para priorizar la reposición y proponer cantidades. Sus recomendaciones se muestran con la etiqueta ``Generado por IA -- requiere validación'' y pueden convertirse en un borrador de orden de compra que debe aprobar una persona.
+
+\subsection{Dashboard y reportes}
+Presenta los seis KPI en tarjetas, un gráfico de ventas por sucursal y otro de ventas por periodo, con filtros por periodo, sucursal y categoría. Todos los valores se calculan con consultas a la base de datos y se acompañan de una interpretación breve. Desde este módulo también se pueden exportar reportes de ventas o de inventario crítico en CSV o PDF.
+
+\subsection{Bitácora}
+Registra la fecha, el usuario, la acción y el resultado de las operaciones principales y de cada ejecución de los agentes. Permite al gerente revisar qué se hizo en el sistema y qué recomendaron los agentes.
+
+% =====================================================================
+\section{Definición de los seis KPIs}
+% =====================================================================
+\subsection{Relación entre problemas y KPI}
+
+Se eligió un KPI por cada problema identificado en la organización, y que se pueda calcular con los campos del modelo entidad-relación.
+
+\begin{center}
+\begin{tabularx}{0.82\linewidth}{|Y|Y|}
+  \hline
+  \centering\textbf{Problema} & \centering\arraybackslash\textbf{KPI} \\ \hline
+  P4 Sin consolidación de ventas & KPI-1 Ventas totales \\ \hline
+  P4 Rentabilidad & KPI-2 Margen bruto \\ \hline
+  P1 Agotamientos & KPI-3 Nivel de agotamiento \\ \hline
+  P2 Baja rotación & KPI-4 Productos de baja rotación \\ \hline
+  P3 Retrasos de proveedores & KPI-5 Cumplimiento de pedidos \\ \hline
+  P5 Clientes frecuentes & KPI-6 Clientes recurrentes \\ \hline
+\end{tabularx}
+\end{center}
+
+\subsection{Ficha de los 6 KPI}
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{xltabular}{\linewidth}{|C{0.35cm}|>{\raggedright\arraybackslash}p{1.65cm}|>{\raggedright\arraybackslash}p{2.2cm}|Y|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{1.6cm}|}
+  \hline
+  \textbf{\#} & \textbf{Nombre} & \textbf{Definición} & \textbf{Fórmula} & \textbf{Periodo} & \textbf{Fuente de datos} & \textbf{Meta} \\ \hline
+  \endhead
+  1 & Ventas totales & Valor total vendido en el periodo &
+    $\sum \text{VENTA.total}$ \newline (estado = CONFIRMADA) &
+    Mensual, filtrable por día y semana & VENTA & Crecer 5\,\% frente al mes anterior \\ \hline
+  2 & Margen bruto (\%) & Porcentaje de las ventas que queda después de restar el costo de los productos vendidos &
+    ($\sum$ subtotal $-$ $\sum$ cantidad $\times$ costo\_\allowbreak unitario) / $\sum$ subtotal $\times 100$ &
+    Mensual & DETALLE\_\allowbreak VENTA, VENTA & $\geq 20\,\%$ \\ \hline
+  3 & Nivel de agotamiento (\%) & Porcentaje de productos activos sin existencias en las sucursales &
+    Registros de inventario con stock\_\allowbreak actual $=0$ / registros de inventario de productos activos $\times 100$ &
+    Corte actual (foto del momento) & INVENTARIO, PRODUCTO & $\leq 3\,\%$ \\ \hline
+  4 & Productos de baja rotación & Productos con existencias que vendieron menos del umbral en el periodo &
+    Conteo de productos con stock\_\allowbreak actual $>0$ y unidades vendidas $<$ umbral (por defecto 5 unidades en 30 días) &
+    Últimos 30 días & INVENTARIO, DETALLE\_\allowbreak VENTA, VENTA & $\leq 10\,\%$ del catálogo \\ \hline
+  5 & Cumpli\-miento de pedidos (\%) & Porcentaje de órdenes de compra que el proveedor entregó a tiempo &
+    Órdenes RECIBIDAS con fecha\_\allowbreak recepcion $\leq$ fecha\_\allowbreak esperada / órdenes no canceladas con fecha\_\allowbreak esperada en el periodo $\times 100$ &
+    Mensual & ORDEN\_\allowbreak COMPRA & $\geq 90\,\%$ \\ \hline
+  6 & Clientes recurrentes & Clientes registrados con más de una compra en el periodo &
+    Conteo de id\_\allowbreak cliente con más de 1 venta CONFIRMADA (también se muestra como \% de los clientes que compraron) &
+    Mensual & VENTA, CLIENTE & $\geq 30\,\%$ de los clientes que compraron \\ \hline
+\end{xltabular}
+}
+
+\end{document}
