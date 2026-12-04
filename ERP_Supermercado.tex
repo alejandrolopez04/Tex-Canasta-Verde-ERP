@@ -435,4 +435,44 @@ Se eligió al menos un KPI por cada problema identificado en la organización (P
 \end{xltabular}
 }
 
+% =====================================================================
+\section{Uso de herramientas de IA durante el desarrollo}
+% =====================================================================
+Además de la inteligencia artificial que forma parte del producto (el chatbot y los agentes, que usan la API de Google Gemini), el equipo usó herramientas de IA generativa como apoyo durante la construcción del sistema. Esta sección describe cuáles se usaron, para qué y cómo se controló su resultado. En todos los casos la IA fue un asistente: las decisiones de diseño, la revisión y la responsabilidad sobre el código final fueron del equipo.
+
+\subsection{Herramientas utilizadas}
+
+\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{3cm}|Y|>{\raggedright\arraybackslash}p{4.2cm}|}
+  \hline
+  \textbf{Herramienta} & \textbf{Descripción} & \textbf{Uso en el proyecto} \\ \hline
+  \endhead
+  Claude Code (Anthropic) & Asistente de programación que trabaja sobre el repositorio: lee el código, propone y aplica cambios, y ejecuta comandos como la compilación y las pruebas & Código del backend y del frontend, pruebas, depuración y documentación \\ \hline
+  Figma Make & Herramienta de Figma que genera prototipos de interfaz y código de frontend a partir de instrucciones en lenguaje natural & Diseño de la interfaz y ajustes visuales del frontend \\ \hline
+\end{xltabular}
+
+\subsection{Usos principales}
+
+\begin{itemize}[label=-,leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Código del backend y del frontend:} se usó Claude Code para generar la estructura inicial de componentes, servicios y controladores a partir de los requerimientos, implementar funciones concretas y refactorizar código existente. Por ejemplo, se apoyó en la integración del módulo de IA con el frontend y en el ajuste de los permisos por rol entre el backend y la interfaz.
+  \item \textbf{Diseño de interfaz:} con Figma Make se exploró la apariencia de las pantallas (menú lateral, tarjetas de KPI, tablas y formularios) y se ajustó la configuración del frontend para mantener un estilo consistente entre los módulos (RNF-01).
+  \item \textbf{Pruebas y depuración:} se pidió a la IA que propusiera casos de prueba unitarios para las reglas de negocio (descuento de stock, transiciones de la orden de compra, fórmulas de los KPI, política de acceso por sucursal y el ciclo de \textit{function calling}), y que ayudara a interpretar errores de compilación, de ejecución y de las pruebas fallidas.
+  \item \textbf{Documentación:} se usó Claude Code para comparar este informe con el código de la rama principal y actualizarlo según lo implementado: roles y permisos, módulos, tecnologías, modelo de datos, fórmulas de los KPI y la sección del chatbot y los agentes. El equipo revisó y ajustó el texto propuesto antes de incluirlo.
+\end{itemize}
+
+\subsection{Control y validación de los resultados}
+
+Para que el uso de la IA no comprometiera la calidad ni la seguridad del sistema, el equipo aplicó estos controles:
+
+\begin{itemize}[label=-,leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Revisión humana:} todo cambio generado con IA fue leído y entendido por un integrante antes de integrarse, y entró a la rama principal mediante \textit{pull requests} en GitHub.
+  \item \textbf{Pruebas automatizadas:} las reglas de negocio críticas están cubiertas por pruebas unitarias con JUnit 5 y Mockito, y el flujo completo de venta a reposición se verifica con la colección de Postman.
+  \item \textbf{Análisis estático:} GitHub Actions ejecuta SonarQube sobre la rama principal y los \textit{pull requests} para detectar errores, código duplicado y problemas de seguridad.
+  \item \textbf{Protección de datos y secretos:} a las herramientas de IA solo se les compartió el código y datos ficticios. Las credenciales, la clave JWT y la API key se mantienen en el archivo \texttt{.env}, que no se sube al repositorio (RNF-03, RNF-10).
+  \item \textbf{Contraste con los requerimientos:} el resultado se comparó con los requerimientos funcionales y no funcionales de este documento, y se corrigió cuando la propuesta de la IA no los cumplía o añadía funciones no solicitadas.
+\end{itemize}
+
+\subsection{Aprendizajes y limitaciones}
+
+La IA aceleró las tareas repetitivas, como crear formularios, DTO y pruebas con estructura similar, ayudó a encontrar errores más rápido y facilitó mantener la documentación alineada con el código. Sin embargo, sus propuestas no siempre fueron correctas: en ocasiones generó código que no respetaba la arquitectura en capas, usaba versiones de librerías distintas a las del proyecto o asumía reglas de negocio que no estaban definidas. Por eso fue necesario conocer bien el dominio y el código para evaluar cada sugerencia. La principal conclusión del equipo es que la IA es útil como asistente, pero no reemplaza el criterio de quien desarrolla ni la verificación con pruebas.
+
 \end{document}
