@@ -475,4 +475,32 @@ Para que el uso de la IA no comprometiera la calidad ni la seguridad del sistema
 
 La IA aceleró las tareas repetitivas, como crear formularios, DTO y pruebas con estructura similar, ayudó a encontrar errores más rápido y facilitó mantener la documentación alineada con el código. Sin embargo, sus propuestas no siempre fueron correctas: en ocasiones generó código que no respetaba la arquitectura en capas, usaba versiones de librerías distintas a las del proyecto o asumía reglas de negocio que no estaban definidas. Por eso fue necesario conocer bien el dominio y el código para evaluar cada sugerencia. La principal conclusión del equipo es que la IA es útil como asistente, pero no reemplaza el criterio de quien desarrolla ni la verificación con pruebas.
 
+% =====================================================================
+\section{Conclusiones y posibles mejoras}
+% =====================================================================
+\subsection{Conclusiones}
+
+\begin{itemize}[label=-,leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Integración de la operación:} el ERP reemplaza los sistemas POS independientes y las hojas de cálculo por una sola base de datos compartida por las cuatro sucursales. Cada venta descuenta el inventario en la misma transacción, por lo que la información de existencias ya no depende de revisiones manuales semanales (P1).
+  \item \textbf{Flujo de venta a reposición automatizado:} cuando un producto queda bajo su mínimo se genera una alerta, que se convierte en una orden de compra con cantidad sugerida. La orden pasa por estados controlados (pendiente, aprobada, recibida o cancelada) y al recibirse actualiza el inventario y registra la fecha real de entrega, lo que permite medir el cumplimiento de los proveedores (P3).
+  \item \textbf{Información gerencial oportuna:} el dashboard calcula los seis KPI directamente desde la base de datos, con los mismos criterios para todas las sucursales y con filtros por periodo, sucursal y categoría. El informe que antes se consolidaba a mano una vez al mes ahora está disponible en cualquier momento (P4). Cada KPI está asociado a un problema identificado y a una meta configurable.
+  \item \textbf{IA con datos reales y supervisión humana:} el chatbot y los dos agentes no inventan datos, porque el modelo solo puede consultar funciones del backend que respetan los permisos de cada rol. La interacción entre agentes permite que la reposición se priorice según la tendencia de ventas, y ninguna recomendación se convierte en compra sin la aprobación de una persona. Todas las respuestas se marcan como generadas por IA.
+  \item \textbf{Seguridad y trazabilidad:} los roles limitan qué puede hacer cada usuario y en qué sucursal, las reglas de integridad están tanto en el backend como en la base de datos, y la bitácora registra las operaciones, los inicios de sesión y cada uso de la IA.
+  \item \textbf{Elección del ERP:} el desarrollo confirmó que los problemas principales de La Canasta Verde estaban en la operación interna. Asociar cada venta a un cliente fue suficiente para medir la recurrencia (P5) sin construir un CRM completo.
+\end{itemize}
+
+\subsection{Posibles mejoras}
+
+\begin{itemize}[label=-,leftmargin=1.2cm,itemsep=2pt]
+  \item \textbf{Integración continua completa:} el flujo de GitHub Actions ejecuta el análisis de SonarQube, pero el paso de compilación, pruebas y cobertura está comentado. Activarlo haría que cada \textit{pull request} se valide automáticamente con \texttt{mvn test} y que SonarQube reporte la cobertura real.
+  \item \textbf{Más pruebas:} hoy hay pruebas unitarias en el backend, pero no pruebas de integración de los controladores con una base de datos real (por ejemplo, con Testcontainers) ni pruebas del frontend. Agregarlas reduciría el riesgo de errores al cambiar el código.
+  \item \textbf{Seguridad de la sesión:} el token JWT se guarda en el \texttt{localStorage} del navegador. Guardarlo en una \textit{cookie} \texttt{HttpOnly} y agregar un token de renovación lo protegería mejor frente a ataques de \textit{cross-site scripting}.
+  \item \textbf{Reportes en PDF reales:} el PDF del dashboard se obtiene con la función de imprimir del navegador. Generarlo en el backend daría un formato uniforme y permitiría exportar también el reporte de ventas en PDF.
+  \item \textbf{Comunicación con proveedores:} las órdenes aprobadas todavía se deben enviar al proveedor por fuera del sistema. Se podría enviar la orden por correo o integrarse con los proveedores para confirmar fechas de entrega.
+  \item \textbf{Traslados entre sucursales:} cuando una sede tiene exceso de un producto y otra está agotada, hoy la única opción es comprar. Un módulo de traslados aprovecharía el inventario existente y reduciría la baja rotación (P2).
+  \item \textbf{Pronóstico de demanda:} el agente de inventario compara los últimos 30 días con los 30 anteriores. Un modelo de pronóstico que tenga en cuenta la estacionalidad (quincenas, temporadas, festivos) mejoraría la cantidad sugerida.
+  \item \textbf{Fidelización de clientes:} con los datos de clientes recurrentes se podrían crear promociones o un programa de puntos, que es el paso natural hacia funciones de CRM si la cadena lo necesita en el futuro.
+  \item \textbf{Disponibilidad de la IA:} el sistema usa la capa gratuita de Gemini, que tiene límites de uso. Para un uso real convendría un plan de pago o un modelo alternativo configurado como respaldo, además de guardar en caché las respuestas a preguntas frecuentes.
+\end{itemize}
+
 \end{document}
