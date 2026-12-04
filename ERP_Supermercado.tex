@@ -461,6 +461,86 @@ Se eligió al menos un KPI por cada problema identificado en la organización (P
 }
 
 % =====================================================================
+\section{Pruebas realizadas y resultados obtenidos}\label{sec:pruebas}
+% =====================================================================
+El sistema se verificó en tres niveles: pruebas unitarias automatizadas sobre las reglas de negocio del backend, pruebas de integración de la API con una colección de Postman que recorre los procesos completos, y pruebas funcionales manuales sobre la aplicación desplegada. En los tres niveles se probaron tanto los casos correctos como los casos de error, porque el enunciado exige validaciones y manejo de errores.
+
+\subsection{Pruebas unitarias}
+Se escribieron con JUnit 5, Mockito y AssertJ, y se ejecutan con \texttt{mvn test}. No necesitan base de datos ni conexión con Gemini: los repositorios y el cliente del modelo se reemplazan por objetos simulados, de modo que cada prueba verifica solo la lógica que le corresponde.
+
+{\small
+\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{4.4cm}|C{1.3cm}|Y|}
+  \hline
+  \textbf{Clase de prueba} & \textbf{Pruebas} & \textbf{Qué verifica} \\ \hline
+  \endhead
+  \texttt{InventarioTest} & 4 & Descuento y reposición de stock; rechazo de stock insuficiente y de cantidades no positivas (RF-07, RNF-04) \\ \hline
+  \texttt{OrdenCompraTest} & 5 & Transiciones de estado válidas e inválidas, entrega a tiempo y rechazo de un producto de otro proveedor (RF-10, RF-11) \\ \hline
+  \texttt{VentaServiceImplTest} & 3 & Venta que descuenta stock y genera una alerta, rechazo sin stock y venta en una sucursal no autorizada (RF-06 a RF-08) \\ \hline
+  \texttt{RolSucursalAccessPolicyTest} & 3 & Restricción del cajero y del administrador a su sucursal (RF-23) \\ \hline
+  \texttt{KpiCalculatorsTest} & 4 & Fórmulas del margen bruto, el nivel de agotamiento y los clientes recurrentes, y el caso sin datos (RF-18) \\ \hline
+  \texttt{MotorConversacionalTest} & 6 & Ciclo de \textit{function calling}: ejecuta la función pedida, devuelve los errores de negocio al modelo, respeta el límite de iteraciones y responde cuando no hay datos (RF-12, RF-13) \\ \hline
+  \texttt{ChatbotServiceTest} & 2 & Etiqueta de IA, registro en la bitácora y mensaje comprensible cuando la IA no está disponible (RNF-08, RNF-11) \\ \hline
+  \texttt{AgenteComercialTest} & 6 & Clasificación de tendencias con el umbral de $\pm 15\,\%$ (RF-15) \\ \hline
+  \texttt{AgenteInventarioTest} & 5 & Puntaje, prioridad y cantidad sugerida, consulta al agente comercial y resultados sin IA disponible (RF-14, RF-16) \\ \hline
+  \texttt{IaPropertiesTest} & 1 & Carga de la configuración de la IA desde las propiedades \\ \hline
+  \textbf{Total} & \textbf{39} & \\ \hline
+\end{xltabular}
+}
+
+\textbf{Resultado:} se ejecutaron 39 pruebas en 10 clases, con 0 fallos, 0 errores y 0 omitidas, en 9,6 segundos (\anexo{mvn-test}).
+
+\subsection{Pruebas de integración de la API}
+La colección \texttt{CanastaVerde-ERP.postman\_collection.json}, incluida en el repositorio, contiene 13 carpetas que prueban la API real con la base de datos. La primera carpeta inicia sesión con cada rol y guarda los tokens, y las siguientes reutilizan esos tokens y los identificadores que van creando, de modo que la colección se ejecuta en orden con el \textit{Collection Runner} de Postman. Cada petición valida el código HTTP y, cuando corresponde, el contenido de la respuesta.
+
+{\small
+\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{3.6cm}|Y|Y|}
+  \hline
+  \textbf{Carpeta} & \textbf{Casos correctos} & \textbf{Casos de error verificados} \\ \hline
+  \endhead
+  01 Autenticación & Inicio de sesión de los cuatro roles y perfil del usuario & Contraseña incorrecta (401) y petición sin token (401) \\ \hline
+  02--05 Catálogo y sucursales & Crear, consultar, actualizar, desactivar y reactivar categorías, proveedores, sucursales y productos & Categoría con productos (422), NIT inválido (400), precio menor al costo (422), código duplicado (409) y cajero que intenta crear o consultar (403) \\ \hline
+  06--07 Clientes e inventario & Registro de clientes, inventario por sucursal, productos bajo el mínimo y configuración del stock mínimo & Administrador que consulta otra sucursal (403) \\ \hline
+  08 Flujo venta -- reposición & Venta que deja un producto bajo el mínimo, alerta, orden desde la alerta, aprobación por el comprador, recepción, inventario repuesto y anulación de la venta & Stock insuficiente (409), venta en otra sucursal (403), cantidad negativa (400), alerta ya atendida (422), recibir sin aprobar (409), administrador que aprueba (403) y venta ya anulada (409) \\ \hline
+  09--10 Órdenes y ventas & Orden manual, cancelación y consultas de ventas por rango & Producto de otro proveedor (422) \\ \hline
+  11 Dashboard & Dashboard del mes, con filtros, solo KPI y forzado a la sucursal del administrador & Fechas invertidas (422) y cajero sin acceso (403) \\ \hline
+  12 Usuarios y bitácora & Creación de usuarios y consulta de la bitácora general y de seguridad & Cajero sin sucursal (422) \\ \hline
+  13 IA -- Chatbot y agentes & Preguntas al chatbot con historial, los dos agentes, órdenes borrador, su aprobación por una persona y la bitácora de IA & Pregunta vacía, fechas invertidas y borrador sin productos (validación), cajero sin permiso y administrador que pide otra sucursal (403) \\ \hline
+\end{xltabular}
+}
+
+\textbf{Resultado:} la colección se ejecutó completa sobre el backend local con una base de datos recién creada. Las 73 pruebas pasaron, sin fallos ni errores, en 26,3 segundos y con un tiempo de respuesta promedio de 45 ms (\anexo{postman-runner}). La carpeta del flujo de venta a reposición, con sus casos de error, se muestra en el \anexo{postman-flujo}.
+
+\subsection{Pruebas funcionales sobre la aplicación}
+Además de las pruebas automatizadas, se recorrieron los procesos principales desde la interfaz desplegada con los usuarios de prueba de cada rol. La Tabla~\ref{tab:pruebas-funcionales} resume los casos, el resultado esperado y el obtenido.
+
+{\small
+\begin{xltabular}{\linewidth}{|C{0.8cm}|>{\raggedright\arraybackslash}p{3.6cm}|Y|>{\raggedright\arraybackslash}p{2.4cm}|C{1.8cm}|}
+  \caption{Casos de prueba funcionales}\label{tab:pruebas-funcionales}\\
+  \hline
+  \textbf{ID} & \textbf{Caso} & \textbf{Resultado esperado y obtenido} & \textbf{Evidencia} & \textbf{Estado} \\ \hline
+  \endfirsthead
+  \hline
+  \textbf{ID} & \textbf{Caso} & \textbf{Resultado esperado y obtenido} & \textbf{Evidencia} & \textbf{Estado} \\ \hline
+  \endhead
+  PF-01 & Menú según el rol & El gerente ve todos los módulos y el cajero solo los suyos & \anexo{menu-gerente}, \anexo{menu-cajero} & Aprobado \\ \hline
+  PF-02 & Registrar una venta & La venta se confirma y se descuentan las existencias; los productos agotados no se pueden agregar & \anexo{venta} & Aprobado \\ \hline
+  PF-03 & Aprobar una orden de compra & El encargado de compras aprueba la orden y queda registrado quién la creó y quién la aprobó & \anexo{orden-aprobada} & Aprobado \\ \hline
+  PF-04 & Consultar el dashboard & Los seis KPI y los gráficos se calculan con los datos de la base, con filtros por periodo, sucursal y categoría & \anexo{kpi-gerente} & Aprobado \\ \hline
+  PF-05 & Chatbot con datos del sistema & Responde las ventas del mes usando la función de KPI y con la etiqueta de IA; el valor coincide con el del dashboard & \anexo{ai-ventas-mes} & Aprobado \\ \hline
+  PF-06 & Chatbot sin información & Ante una pregunta fuera del alcance del sistema indica explícitamente que no tiene la información & \anexo{ai-no-se} & Aprobado \\ \hline
+  PF-07 & Agente comercial & Presenta hallazgos, tendencias y acciones que se pueden contrastar con el dashboard & \anexo{ai-comercial} & Aprobado \\ \hline
+  PF-08 & Interacción entre agentes & El agente de inventario consulta la tendencia del agente comercial y la usa para priorizar & \anexo{ai-inventario} & Aprobado \\ \hline
+  PF-09 & Órdenes borrador del agente & Se crean en estado pendiente con origen ``Agente IA'' y requieren aprobación humana & \anexo{ordenes-borrador}, \anexo{ordenes-borradores-2}, \anexo{orden-ai-borrador} & Aprobado \\ \hline
+  PF-10 & IA no disponible & Sin API key, el chatbot responde ``Servicio de IA no disponible'' y el fallo queda en la bitácora & \anexo{admin-bitacora} & Aprobado \\ \hline
+\end{xltabular}
+}
+
+\subsection{Análisis de resultados}
+Todas las pruebas ejecutadas pasaron: 39 pruebas unitarias, 73 pruebas de integración de la API y 10 casos funcionales. En conjunto, verifican el flujo completo de venta a reposición, los permisos por rol y por sucursal, las validaciones de entrada y las reglas de integridad, los KPI, y el chatbot y los agentes. Los casos de error muestran que el sistema rechaza las operaciones inválidas con un código HTTP y un mensaje comprensible, sin dejar datos inconsistentes.
+
+Las pruebas también tienen limitaciones. No hay pruebas automatizadas del frontend ni pruebas de integración con una base de datos dentro de \texttt{mvn test}, y el flujo de GitHub Actions todavía no ejecuta las pruebas en cada cambio. Además, las respuestas del chatbot y los agentes dependen del modelo de lenguaje, por lo que su redacción puede variar entre ejecuciones; por eso las pruebas automatizadas verifican la lógica que rodea al modelo (funciones, cálculos, etiquetas y manejo de errores) y no el texto exacto que genera.
+
+% =====================================================================
 \section{Uso de herramientas de IA durante el desarrollo}
 % =====================================================================
 Además de la inteligencia artificial que forma parte del producto (el chatbot y los agentes, que usan la API de Google Gemini), el equipo usó herramientas de IA generativa como apoyo durante la construcción del sistema. Esta sección describe cuáles se usaron, para qué y cómo se controló su resultado. En todos los casos la IA fue un asistente: las decisiones de diseño, la revisión y la responsabilidad sobre el código final fueron del equipo.
@@ -564,5 +644,10 @@ Las siguientes capturas se tomaron sobre la aplicación desplegada, con los usua
 \evidencia{admin-usuarios}{Gestión de usuarios con su rol, sucursal y estado}
 \evidencia{admin-sucursales}{Gestión de sucursales}
 \evidencia{admin-bitacora}{Bitácora de operaciones, seguridad y consultas a la IA}
+
+% --- Pruebas ---
+\evidencia{mvn-test}{Ejecución de las pruebas unitarias del backend con \texttt{mvn test}}
+\evidencia{postman-runner}{Resultado de la colección de Postman en el Collection Runner}
+\evidencia{postman-flujo}{Casos del flujo de venta a reposición en la colección de Postman}
 
 \end{document}
