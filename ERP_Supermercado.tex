@@ -64,8 +64,9 @@
 % =====================================================================
 % PORTADA
 % =====================================================================
+\pagenumbering{roman}
 \begin{titlepage}
-  \thispagestyle{fancy}
+  \thispagestyle{empty}
   \centering
   \includegraphics[width=5cm]{logo_udea-2.pdf}\par
   \vspace{1cm}
@@ -89,14 +90,18 @@
    4 de Diciembre del 2026}\par
   \vspace{1.5cm}
 \end{titlepage}
-\setcounter{page}{2}
 
 % =====================================================================
 % TABLA DE CONTENIDO
 % =====================================================================
 \renewcommand{\contentsname}{Tabla de contenido}
+\pagestyle{empty}
 \tableofcontents
-\newpage
+\thispagestyle{empty}
+\clearpage
+% La numeración y el encabezado empiezan en la primera sección
+\pagestyle{fancy}
+\pagenumbering{arabic}
 
 % =====================================================================
 % =====================================================================
