@@ -29,9 +29,12 @@
 % ---------- Títulos numerados (estilo estándar de LaTeX) ----------
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{2}
-\titleformat{\section}{\needspace{8\baselineskip}\normalfont\raggedright\Large\bfseries}{\thesection}{1em}{}
-\titleformat{\subsection}{\needspace{7\baselineskip}\normalfont\raggedright\large\bfseries}{\thesubsection}{1em}{}
-\titleformat{\subsubsection}{\needspace{6\baselineskip}\normalfont\raggedright\normalsize\bfseries}{\thesubsubsection}{1em}{}
+% needspace espera una *dimensión* (dimen), no un *skip* (glue) como \baselineskip.
+\newlength{\BL}
+\setlength{\BL}{\baselineskip}
+\titleformat{\section}{\needspace{8\BL}\normalfont\raggedright\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\needspace{7\BL}\normalfont\raggedright\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\needspace{6\BL}\normalfont\raggedright\normalsize\bfseries}{\thesubsubsection}{1em}{}
 
 % ---------- Utilidades para tablas ----------
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
@@ -129,11 +132,11 @@ La Canasta Verde vende alimentos, productos de limpieza e insumos para el hogar 
 {\small
 \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.3cm}|Y|}
   \hline
-  \textbf{Usuario (rol)} & \textbf{Uso del sistema} \\ \hline
-  Gerente general (\texttt{GERENTE}) & Todas las sucursales: dashboard, chatbot, ambos agentes y administración (sucursales, usuarios y bitácora) \\ \hline
-  Administrador de sucursal (\texttt{ADMIN\_SUCURSAL}) & Solo su sede: inventario, stock mínimo, ventas y anulaciones, alertas, crear y recibir órdenes, dashboard de su sede \\ \hline
-  Cajero (\texttt{CAJERO}) & Solo su sede: punto de venta, registro de clientes y consulta de inventario \\ \hline
-  Encargado de compras (\texttt{COMPRADOR}) & Productos, proveedores y categorías, aprobación de órdenes, dashboard y agente de inventario \\ \hline
+  \textbf{Usuario} & \textbf{Uso del sistema} \\ \hline
+  Gerente general & Todas las sucursales: dashboard, chatbot, ambos agentes y administración (sucursales, usuarios y bitácora) \\ \hline
+  Administrador de sucursal & Solo su sede: inventario, stock mínimo, ventas y anulaciones, alertas, crear y recibir órdenes, dashboard de su sede \\ \hline
+  Cajero & Solo su sede: punto de venta, registro de clientes y consulta de inventario \\ \hline
+  Encargado de compras & Productos, proveedores y categorías, aprobación de órdenes, dashboard y agente de inventario \\ \hline
 \end{tabularx}
 }
 
@@ -150,7 +153,7 @@ Elegimos un ERP porque los problemas principales (P1 a P4) están en la operaci�
 \textbf{Objetivos específicos.}
 \begin{enumerate}[leftmargin=1cm,itemsep=0pt,topsep=2pt]
   \item Centralizar productos, proveedores, sucursales, clientes e inventario en una base de datos única.
-  \item Automatizar el flujo venta $\rightarrow$ alerta $\rightarrow$ orden de compra $\rightarrow$ recepción.
+  \item Automatizar el flujo: venta - alerta - orden de compra - recepción.
   \item Implementar un chatbot que responda en lenguaje natural con los datos del sistema.
   \item Desarrollar dos agentes de IA que interactúen para priorizar la reposición con supervisión humana.
   \item Construir un dashboard con seis KPI, gráficos, filtros y reportes exportables.
@@ -238,7 +241,7 @@ La aplicación es cliente-servidor: un frontend web consume una API REST y el ba
   Frontend & React 19, TypeScript, Vite, Tailwind CSS & Componentes reutilizables y menú que solo muestra los módulos del rol (RNF-01); tipado que evita errores \\ \hline
   Base de datos & PostgreSQL 16 (Docker) y Flyway & Modelo relacional con restricciones (RNF-04) y KPI calculados con SQL verificable; Flyway crea el esquema y carga los datos de prueba \\ \hline
   Visualización & Recharts & Gráficos del dashboard que se actualizan con los filtros (RF-19, RF-20) \\ \hline
-  IA & API de Google Gemini (\texttt{gemini-3.5-flash-lite}) con \textit{function calling} & El modelo no accede a la BD: pide ejecutar funciones existentes y redacta con sus resultados (RF-12, RF-13); se cambia por configuración \\ \hline
+  IA & API de Google Gemini (gemini-3.5-flash-lite) con \textit{function calling} & El modelo no accede a la BD: pide ejecutar funciones existentes y redacta con sus resultados (RF-12, RF-13); se cambia por configuración \\ \hline
   Pruebas y calidad & JUnit 5, Mockito, AssertJ, Postman, SonarQube & Pruebas unitarias de reglas de negocio, colección de la API y análisis estático en GitHub Actions \\ \hline
   Despliegue y versiones & Vercel, Render, Git y GitHub & Aplicación publicada; trabajo colaborativo con ramas y \textit{pull requests} \\ \hline
 \end{xltabular}
@@ -247,10 +250,10 @@ La aplicación es cliente-servidor: un frontend web consume una API REST y el ba
 % =====================================================================
 \section[Modelo de datos o diagrama de clases/entidad-relación]{\texorpdfstring{Modelo de datos o diagrama de clases\slash entidad-relación}{Modelo de datos o diagrama de clases/entidad-relación}}
 % =====================================================================
-Los diagramas, entre ellos el modelo entidad-relación, son de gran tamaño, por lo que se publican en alta resolución en la carpeta \href{https://drive.google.com/drive/folders/1IYAHdhrHLTVmEEfpHAg_wcPnOgm1bw7b}{\textcolor{blue}{Diagramas -- Proyecto Final FSI (Google Drive)}}. El esquema se crea con la migración \texttt{V1\_\_esquema\_inicial.sql} y tiene trece tablas (Tabla~\ref{tab:entidades}).
+Los diagramas se pueden visualizar en: \href{https://drive.google.com/drive/folders/1IYAHdhrHLTVmEEfpHAg_wcPnOgm1bw7b}{\textcolor{blue}{Diagramas -- Proyecto Final FSI (Google Drive)}}. El esquema se crea con la migración \texttt{V1\_\_esquema\_inicial.sql} y tiene trece tablas (Tabla~\ref{tab:entidades}).
 
 {\small
-\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{3cm}|Y|>{\raggedright\arraybackslash}p{4.4cm}|}
+\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{4cm}|Y|>{\raggedright\arraybackslash}p{4.4cm}|}
   \caption{Entidades del modelo de datos}\label{tab:entidades}\\
   \hline
   \textbf{Entidad} & \textbf{Atributos principales} & \textbf{Relaciones} \\ \hline
@@ -301,7 +304,7 @@ La aplicación tiene nueve módulos sobre la misma base de datos, accesibles des
   Administración & Sucursales, usuarios con rol y sucursal, y bitácora filtrable por tipo, que registra operaciones, inicios de sesión y cada uso de la IA (\anexo{formulario-agregar-usuario}, \anexo{admin-usuarios}, \anexo{admin-sucursales}, \anexo{admin-bitacora}) & RF-03, RF-24, RF-26 \\ \hline
 \end{xltabular}
 }
-
+\newpage
 % =====================================================================
 \section{Diseño y funcionamiento del chatbot y los agentes}\label{sec:ia}
 % =====================================================================
@@ -337,7 +340,7 @@ Cada KPI responde a un problema (P1 a P5), se calcula con una clase independient
 
 {\footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}p{2.3cm}|Y|>{\raggedright\arraybackslash}p{1.8cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{1.5cm}|}
+\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}p{2.3cm}|Y|>{\raggedright\arraybackslash}p{2cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{1.5cm}|}
   \hline
   \textbf{KPI} & \textbf{Definición} & \textbf{Fórmula} & \textbf{Periodo} & \textbf{Fuente} & \textbf{Meta} \\ \hline
   \endhead
@@ -388,11 +391,6 @@ La Tabla~\ref{tab:analisis-kpi} muestra los valores del dashboard del 1 al 4 de 
 \textbf{Uso de los datos por la IA.} El chatbot y los agentes consultan las mismas funciones que el dashboard, por lo que sus cifras coinciden; el dashboard lo explica en la tarjeta ``Cómo usa la IA estos datos''. El chatbot usa los seis KPI y las ventas por periodo, sucursal y categoría; el agente comercial, las ventas, el ticket y el margen (KPI-1 y 2); y el agente de inventario, el agotamiento y la baja rotación (KPI-3 y 4). Sus órdenes, al recibirse, alimentan el cumplimiento (KPI-5).
 
 % =====================================================================
-\section{Evidencias gráficas de la aplicación funcionando}
-% =====================================================================
-Las 21 evidencias están en los Anexos, cada una con título y descripción, y se enlazan desde la sección que describe la funcionalidad. Cubren las ocho capturas mínimas del enunciado: dashboard general (\anexo{menu-gerente}), gestión de información (\anexo{admin-usuarios}), formulario de creación (\anexo{formulario-agregar-usuario}), proceso de negocio (\anexo{venta} a \anexo{orden-aprobada}), chatbot (\anexo{ai-ventas-mes}), los dos agentes (\anexo{ai-comercial}, \anexo{ai-inventario}) y dashboard con KPI (\anexo{kpi-gerente}), además de las pruebas.
-
-% =====================================================================
 \section{Pruebas realizadas y resultados obtenidos}\label{sec:pruebas}
 % =====================================================================
 Se probó en tres niveles, incluyendo casos correctos y de error.
@@ -400,7 +398,7 @@ Se probó en tres niveles, incluyendo casos correctos y de error.
 \textbf{Pruebas unitarias} (JUnit 5, Mockito, AssertJ, con \texttt{mvn test}). No requieren base de datos ni Gemini, que se reemplazan por objetos simulados. Resultado: 39 pruebas en 10 clases, 0 fallos (\anexo{mvn-test}).
 
 {\small
-\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{4.6cm}|C{0.9cm}|Y|}
+\begin{xltabular}{\linewidth}{|>{\raggedright\arraybackslash}p{5.5cm}|C{0.9cm}|Y|}
   \hline
   \textbf{Clase} & \textbf{N.} & \textbf{Qué verifica} \\ \hline
   \endhead
@@ -498,7 +496,7 @@ Además de la IA del producto, el equipo usó dos herramientas de IA generativa 
 % =====================================================================
 \section{Enlace al repositorio e instrucciones para ejecutar y probar la solución}
 % =====================================================================
-\textbf{Repositorio:} \href{https://github.com/JCKaren/Canasta-Verde-ERP/tree/main}{\textcolor{blue}{\texttt{https://github.com/JCKaren/Canasta-Verde-ERP}}}. Contiene el backend, el frontend, el README con instrucciones completas, las migraciones con datos de prueba, el \texttt{.env.example}, la colección de Postman y el historial de prompts.
+\textbf{Repositorio:} \href{https://github.com/JCKaren/Canasta-Verde-ERP/tree/main}{\textcolor{blue}{\texttt{https://github.com/JCKaren/Canasta-Verde-ERP}}}
 
 \textbf{Versión desplegada:} \href{https://canasta-verde-erp-delta.vercel.app}{\textcolor{blue}{\texttt{https://canasta-verde-erp-delta.vercel.app}}} (la primera carga puede tardar mientras el backend se reactiva). Todos los usuarios de la Tabla~\ref{tab:usuarios} usan la contraseña de prueba \texttt{CanastaVerde2026*}; el README lista un administrador y un cajero por sede.
 
@@ -515,14 +513,12 @@ Además de la IA del producto, el equipo usó dos herramientas de IA generativa 
 \end{xltabular}
 }
 
-\textbf{Recorrido sugerido:} (1) como cajero, vender hasta dejar un producto bajo el mínimo; (2) como administrador, convertir la alerta en orden; (3) como compras, aprobarla; (4) como administrador, recibirla y ver el inventario repuesto; (5) como gerente, revisar el dashboard, el chatbot y los agentes.
-
 \textbf{Ejecución local} (Java 21, Maven, Docker, Node.js con \texttt{pnpm} y, opcionalmente, una API key de Gemini):
 \begin{enumerate}[leftmargin=1cm,itemsep=0pt,topsep=2pt]
   \item En \texttt{backend}, copiar \texttt{.env.example} como \texttt{.env} y definir \texttt{DB\_PASSWORD}, \texttt{JWT\_SECRET} y \texttt{GEMINI\_API\_KEY}.
   \item Ejecutar \texttt{docker compose up -d} y luego \texttt{mvn spring-boot:run}; Flyway crea las tablas y carga los datos (API en \texttt{localhost:9090/api}).
   \item En \texttt{frontend}, ejecutar \texttt{pnpm install} y \texttt{pnpm dev} (interfaz en \texttt{localhost:5173}).
-  \item Pruebas: \texttt{mvn test} en \texttt{backend}, e importar \texttt{backend/postman/CanastaVerde-ERP.postman\_collection.json} en Postman y ejecutarla completa con el \textit{Collection Runner} sobre una base recién creada.
+  \item Pruebas: \texttt{mvn test} en \texttt{backend}, e importar \path{backend/postman/CanastaVerde-ERP.postman_collection.json} en Postman y ejecutarla completa con el \textit{Collection Runner} sobre una base recién creada.
 \end{enumerate}
 
 % =====================================================================
@@ -532,7 +528,7 @@ Además de la IA del producto, el equipo usó dos herramientas de IA generativa 
 \appendix
 \section{Anexos: evidencias gráficas de la aplicación}\label{sec:anexos}
 
-Las capturas de la aplicación se tomaron sobre la versión desplegada, con los usuarios de prueba de cada rol y los datos ficticios del sistema; las de pruebas se tomaron sobre el backend local. Cada anexo tiene un título, una breve descripción de lo que demuestra y un enlace desde la sección del documento que describe la funcionalidad.
+Las capturas de la aplicación se tomaron sobre la versión desplegada, con los usuarios de prueba de cada rol y los datos ficticios del sistema; las de pruebas se tomaron sobre el backend local.
 
 % --- Autenticación y roles ---
 \evidencia{menu-gerente}{Menú completo del gerente general sobre el dashboard}{Demuestra que el gerente general accede a todos los módulos del sistema, incluida la administración, y que la pantalla principal después del login es el dashboard (RF-23, RNF-01).}
@@ -558,7 +554,7 @@ Las capturas de la aplicación se tomaron sobre la versión desplegada, con los 
 \evidencia{orden-ai-borrador}{Orden OC-52 generada por el agente, pendiente de aprobación humana}{Demuestra la supervisión humana: la orden generada por el agente aparece con origen ``Agente IA'', en estado pendiente y con la nota de que requiere aprobación humana antes de continuar (RF-17, RNF-11).}
 
 % --- Administración ---
-\evidencia{formulario-agregar-usuario}{Formulario de creación de un usuario}{Demuestra el formulario de creación de registros con validaciones: el gerente crea un usuario con nombre, correo, contraseña (mínimo 8 caracteres con letras y números), rol y sucursal, todos obligatorios, y el sistema valida los campos antes de guardar (RF-26, RNF-02).}
+\evidencia{formulario}{Formulario de creación de un usuario}{Demuestra el formulario de creación de registros con validaciones: el gerente crea un usuario con nombre, correo, contraseña (mínimo 8 caracteres con letras y números), rol y sucursal, todos obligatorios, y el sistema valida los campos antes de guardar (RF-26, RNF-02).}
 \evidencia{admin-usuarios}{Gestión de usuarios con su rol, sucursal y estado}{Demuestra la administración de usuarios: cada usuario tiene un rol, una sucursal asignada y un estado activo o inactivo (RF-26).}
 \evidencia{admin-sucursales}{Gestión de sucursales}{Demuestra la gestión de sucursales con su dirección, ciudad y estado, incluida una sucursal desactivada en lugar de eliminada (RF-03).}
 \evidencia{admin-bitacora}{Bitácora de operaciones, seguridad y consultas a la IA}{Demuestra la trazabilidad del sistema: se registran inicios de sesión, operaciones como la aprobación de una orden y las consultas al chatbot, incluida una que falló porque la IA no estaba configurada, con el motivo del error (RF-24, RNF-07, RNF-08).}
